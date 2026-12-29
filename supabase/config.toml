@@ -1,0 +1,11 @@
+# Supabase settings for Rezyme.al
+# Database changes live in supabase/migrations/. Pushing to the main branch on GitHub
+# applies them to the production project "rezyme" (NEKE DEVELOPMENT, ref bgasxzeylrardvttdtzb).
+project_id = "rezyme"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "https://rezyme.onrender.com"
+additional_redirect_urls = ["https://rezyme.al", "https://www.rezyme.al"]

@@ -91,29 +91,87 @@
 <button aria-selected="true" data-tab="overview" role="tab" type="button"><span data-en="Overview">Përmbledhje</span></button>
 <button aria-selected="false" data-tab="users" role="tab" type="button"><span data-en="Accounts">Llogaritë</span></button>
 <button aria-selected="false" data-tab="messages" role="tab" type="button"><span data-en="Messages">Mesazhet</span> <span class="rz-badge" hidden id="pnl-msg-count"></span></button>
+<button aria-selected="false" data-tab="news" role="tab" type="button"><span data-en="Announcements">Njoftimet</span></button>
+<button aria-selected="false" data-tab="templates" role="tab" type="button"><span data-en="Templates">Shabllonet</span></button>
+<button aria-selected="false" data-tab="codes" role="tab" type="button"><span data-en="Codes">Kodet</span></button>
 </div>
 
+<!-- Overview -->
 <section data-panel="overview">
 <div class="pnl-kpis" id="pnl-kpis"></div>
 <div class="pnl-grid">
-<div class="rz-card"><h2><span data-en="Sign-ups, last 30 days">Regjistrimet, 30 ditët e fundit</span></h2><div class="pnl-days" id="pnl-days"></div><div class="pnl-days-axis" id="pnl-days-axis"></div></div>
+<div class="rz-card pnl-wide"><h2><span data-en="Last 30 days">30 ditët e fundit</span></h2><div class="pnl-trio" id="pnl-trio"></div></div>
+<div class="rz-card pnl-wide"><h2><span data-en="From sign-up to PDF">Nga regjistrimi te PDF-ja</span></h2><p class="rz-help" style="margin-top:-6px"><span data-en="How many people reach each step. A big drop shows where people get stuck.">Sa njerëz arrijnë çdo hap. Një rënie e madhe tregon ku ngecin.</span></p><div class="pnl-funnel" id="pnl-funnel"></div></div>
 <div class="rz-card"><h2><span data-en="Templates used">Shabllonet e përdorura</span></h2><div class="pnl-bars" id="pnl-templates"></div></div>
 <div class="rz-card"><h2><span data-en="Universities (by email)">Universitetet (sipas email-it)</span></h2><div class="pnl-bars" id="pnl-unis"></div></div>
 <div class="rz-card"><h2><span data-en="CV language">Gjuha e CV-ve</span></h2><div class="pnl-bars" id="pnl-langs"></div></div>
 </div>
 </section>
 
+<!-- Accounts -->
 <section data-panel="users" hidden>
 <div class="rz-card">
-<div class="pnl-tools"><label class="sr-only" for="pnl-search"><span data-en="Search accounts">Kërko llogari</span></label><input class="rz-in" id="pnl-search" placeholder="Kërko me emër, email ose universitet" data-en-ph="Search by name, email or university" type="search"/><span class="rz-help" id="pnl-user-count"></span></div>
-<div class="pnl-table-wrap"><table class="pnl-table"><thead><tr><th><span data-en="Name">Emri</span></th><th>Email</th><th><span data-en="Plan">Paketa</span></th><th><span data-en="CVs">CV</span></th><th><span data-en="Letters">Letra</span></th><th><span data-en="Joined">Regjistruar</span></th><th><span data-en="Last login">Hyrja e fundit</span></th><th></th></tr></thead><tbody id="pnl-users"></tbody></table></div>
+<div class="pnl-tools">
+<label class="sr-only" for="pnl-search"><span data-en="Search accounts">Kërko llogari</span></label><input class="rz-in" data-en-ph="Search by name, email or university" id="pnl-search" placeholder="Kërko me emër, email ose universitet" type="search"/>
+<label class="sr-only" for="pnl-filter"><span data-en="Show">Shfaq</span></label>
+<select class="rz-in pnl-filter" id="pnl-filter"><option value="all">Të gjitha</option><option value="unconfirmed">Pa konfirmuar</option><option value="students">Studentë</option><option value="blocked">Të bllokuara</option><option value="nocv">Pa asnjë CV</option></select>
+<button class="rz-btn ghost sm" id="pnl-export" type="button"><span data-en="Export to Excel (CSV)">Shkarko për Excel (CSV)</span></button>
+<span class="rz-help" id="pnl-user-count"></span>
+</div>
+<div class="pnl-table-wrap"><table class="pnl-table"><thead><tr><th><span data-en="Name">Emri</span></th><th>Email</th><th><span data-en="Plan">Paketa</span></th><th>CV</th><th>PDF</th><th><span data-en="Joined">Regjistruar</span></th><th><span data-en="Last login">Hyrja e fundit</span></th><th><span data-en="Actions">Veprime</span></th></tr></thead><tbody id="pnl-users"></tbody></table></div>
 <p class="rz-help" style="margin-top:12px"><span data-en="CV contents stay private: this list shows only account details and counts.">Përmbajtja e CV-ve mbetet private: kjo listë tregon vetëm të dhënat e llogarisë dhe numrat.</span></p>
 </div>
 </section>
 
+<!-- Messages -->
 <section data-panel="messages" hidden>
 <div class="pnl-tools" style="margin-bottom:14px"><label class="rz-check" style="margin:0"><input id="pnl-show-done" type="checkbox"/> <span data-en="Show handled messages">Shfaq edhe mesazhet e trajtuara</span></label></div>
 <div id="pnl-messages"></div>
+</section>
+
+<!-- Announcements -->
+<section data-panel="news" hidden>
+<div class="pnl-grid">
+<form class="rz-card" id="pnl-news-form" novalidate>
+<h2><span data-en="New announcement">Njoftim i ri</span></h2>
+<p class="rz-help" style="margin-top:-6px"><span data-en="Shown as a small bar at the bottom of every page. Only the newest active one is shown, and visitors can close it.">Shfaqet si një shirit i vogël në fund të çdo faqeje. Shfaqet vetëm më i riu aktiv dhe vizitorët mund ta mbyllin.</span></p>
+<div class="rz-field"><label for="nw-sq"><span data-en="Text in Albanian">Teksti në shqip</span></label><input class="rz-in" id="nw-sq" maxlength="300" required type="text"/></div>
+<div class="rz-field"><label for="nw-en"><span data-en="Text in English (optional)">Teksti në anglisht (opsional)</span></label><input class="rz-in" id="nw-en" maxlength="300" type="text"/></div>
+<div class="rz-field"><label for="nw-link"><span data-en="Link (optional)">Lidhja (opsionale)</span></label><input class="rz-in" id="nw-link" placeholder="templates.html ose https://…" type="text"/></div>
+<button class="rz-btn" type="submit"><span data-en="Publish announcement">Publiko njoftimin</span></button>
+</form>
+<div class="rz-card"><h2><span data-en="All announcements">Të gjitha njoftimet</span></h2><div id="pnl-news"></div></div>
+</div>
+</section>
+
+<!-- Templates -->
+<section data-panel="templates" hidden>
+<div class="rz-card">
+<h2><span data-en="Templates on the site">Shabllonet në faqe</span></h2>
+<p class="rz-help" style="margin-top:-6px"><span data-en="Turn templates on or off, change their order and add a short badge such as “New”. Changes show on the site straight away. CVs already made with a hidden template keep working.">Ndiz ose fik shabllonet, ndrysho radhën dhe shto një etiketë të shkurtër si «E re». Ndryshimet shfaqen menjëherë në faqe. CV-të e bëra me një shabllon të fikur vazhdojnë të funksionojnë.</span></p>
+<div id="pnl-tpls"></div>
+</div>
+</section>
+
+<!-- Codes -->
+<section data-panel="codes" hidden>
+<div class="pnl-grid">
+<form class="rz-card" id="pnl-code-form" novalidate>
+<h2><span data-en="New code">Kod i ri</span></h2>
+<p class="rz-help" style="margin-top:-6px"><span data-en="People type the code on their account page to switch on a plan, for example for a school or a partner without .edu.al emails.">Njerëzit e shkruajnë kodin te faqja e llogarisë për të aktivizuar një paketë, p.sh. për një shkollë ose partner pa email .edu.al.</span></p>
+<div class="rz-grid2">
+<div class="rz-field"><label for="cd-code"><span data-en="Code">Kodi</span></label><input autocapitalize="characters" class="rz-in" id="cd-code" maxlength="30" placeholder="UNI-2027" required type="text"/></div>
+<div class="rz-field"><label for="cd-plan"><span data-en="Plan it gives">Paketa që jep</span></label><select class="rz-in" id="cd-plan"><option value="student">Student</option><option value="pro">Pro</option><option value="biznes">Biznes</option></select></div>
+</div>
+<div class="rz-field"><label for="cd-note"><span data-en="Note (who it is for)">Shënim (për kë është)</span></label><input class="rz-in" id="cd-note" maxlength="200" type="text"/></div>
+<div class="rz-grid2">
+<div class="rz-field"><label for="cd-max"><span data-en="Max uses (empty = no limit)">Përdorime maks. (bosh = pa limit)</span></label><input class="rz-in" id="cd-max" inputmode="numeric" min="1" type="number"/></div>
+<div class="rz-field"><label for="cd-exp"><span data-en="Valid until (optional)">E vlefshme deri (opsionale)</span></label><input class="rz-in" id="cd-exp" type="date"/></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="rz-btn" type="submit"><span data-en="Create code">Krijo kodin</span></button><button class="rz-btn ghost" id="cd-random" type="button"><span data-en="Random code">Kod i rastësishëm</span></button></div>
+</form>
+<div class="rz-card"><h2><span data-en="Codes">Kodet</span></h2><div id="pnl-codes"></div></div>
+</div>
 </section>
 </div>
 </div>

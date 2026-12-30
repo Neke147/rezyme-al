@@ -44,7 +44,42 @@
     return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(36)).slice(-2); }).join("").slice(0, 10);
   }
 
+  /* Small activity counter (PDF downloads, shared-CV views). Never blocks the page. */
+  function track(type) {
+    if (!sb) return;
+    try { sb.from("events").insert({ type: type }).then(function () {}, function () {}); } catch (e) {}
+  }
+
+  /* Template settings chosen in the admin dashboard: which are on, their order and "New" badges. */
+  var tplPromise = null;
+  function templateSettings() {
+    if (!tplPromise) {
+      tplPromise = sb ? sb.from("templates").select("id,is_active,sort,badge").order("sort").then(function (r) { return r.error ? null : r.data; }, function () { return null; }) : Promise.resolve(null);
+    }
+    return tplPromise;
+  }
+
+  /* Announcement banner from the admin dashboard. */
+  function banner() {
+    if (!sb || /admin/.test(location.pathname)) return;
+    sb.from("announcements").select("id,text_sq,text_en,link").eq("active", true).order("created_at", { ascending: false }).limit(1).then(function (r) {
+      var a = r.data && r.data[0]; if (!a) return;
+      try { if (localStorage.getItem("rz-ann-" + a.id)) return; } catch (e) {}
+      var bar = document.createElement("div"); bar.id = "rz-ann"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Njoftim");
+      var txt = document.createElement(a.link ? "a" : "span"); txt.className = "t";
+      if (a.link) txt.href = a.link;
+      function paint() { txt.textContent = lang() === "en" && a.text_en ? a.text_en : a.text_sq; }
+      paint(); document.addEventListener("rz:lang", paint);
+      var x = document.createElement("button"); x.type = "button"; x.setAttribute("aria-label", "Mbyll / Close"); x.innerHTML = "&times;";
+      x.onclick = function () { bar.remove(); try { localStorage.setItem("rz-ann-" + a.id, "1"); } catch (e) {} };
+      bar.appendChild(txt); bar.appendChild(x); document.body.appendChild(bar);
+    }, function () {});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
+
   window.RZ = {
+    track: track,
+    templateSettings: templateSettings,
     sb: sb,
     ready: !!sb,
     lang: lang,

@@ -102,6 +102,21 @@
       Object.keys(upd).forEach(function (k) { profile[k] = upd[k]; }); R.toast(T("Të dhënat u ruajtën.", "Details saved."));
     });
   });
+  document.getElementById("rz-code").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = document.getElementById("pf-code").value.trim().toUpperCase();
+    if (!code) return;
+    sb.rpc("redeem_code", { input: code }).then(function (r) {
+      if (r.error) {
+        var m = r.error.message || "";
+        return R.toast(/expired/.test(m) ? T("Ky kod ka skaduar.", "This code has expired.") : /used_up/.test(m) ? T("Ky kod është përdorur tashmë nga të gjithë.", "This code has no uses left.") : /invalid/.test(m) ? T("Ky kod nuk ekziston ose nuk është aktiv.", "This code doesn't exist or isn't active.") : R.errorText(r.error), true);
+      }
+      profile.plan = r.data; profile.is_student = r.data === "student";
+      document.getElementById("pf-code").value = "";
+      R.toast(T("Kodi u aplikua. Paketa jote tani: ", "Code applied. Your plan is now: ") + (r.data === "student" ? "Student" : r.data));
+      paint();
+    });
+  });
   document.getElementById("rz-logout").addEventListener("click", function () { R.signOut(); });
   document.addEventListener("rz:lang", function () { if (me) paint(); });
 })();

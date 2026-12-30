@@ -40,6 +40,7 @@ body{margin:0;background:var(--paper);font-family:"Public Sans",system-ui,sans-s
     document.documentElement.lang = c.language || "sq";
     if (c.language === "en") { document.getElementById("pdf").textContent = "Download PDF"; document.querySelector(".bar .rz-btn:not(.ghost)").textContent = "Make your own CV for free"; }
     pg.innerHTML = RZT.render(c.template_id, c.data, c.language, c.accent);
+    RZ.track("cv_shared_view");
     fit();
   });
   window.addEventListener("resize", fit);

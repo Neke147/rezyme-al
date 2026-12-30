@@ -11,12 +11,18 @@
     if (cv) cv.style.transform = "scale(" + box.clientWidth / 794 + ")";
   }
 
+  var shown = RZT.list.slice(), badges = {};
+  function applySettings(rows) {
+    if (!rows || !rows.length) return;
+    var order = rows.filter(function (r) { return r.is_active; }).map(function (r) { badges[r.id] = r.badge || ""; return r.id; });
+    shown = order.map(function (id) { return RZT.list.filter(function (t) { return t.id === id; })[0]; }).filter(Boolean);
+  }
   function draw() {
     var l = lang();
-    grid.innerHTML = RZT.list.map(function (t, i) {
+    grid.innerHTML = shown.map(function (t, i) {
       return '<article class="rz-tpl" id="' + t.id + '">' +
         '<button type="button" class="rz-tpl-thumb" data-open="' + t.id + '" aria-label="' + RZT.esc(T("Shiko shabllonin ", "Preview the template ") + t[l]) + '">' + RZT.render(t.id, RZT.sample, l) + "</button>" +
-        '<div class="rz-tpl-body"><h3><span class="n">' + (i + 1) + ".</span> " + RZT.esc(t[l]) + "</h3>" +
+        '<div class="rz-tpl-body"><h3><span class="n">' + (i + 1) + ".</span> " + RZT.esc(t[l]) + (badges[t.id] ? ' <span class="rz-tpl-badge">' + RZT.esc(badges[t.id]) + "</span>" : "") + "</h3>" +
         "<p>" + RZT.esc(l === "en" ? t.den : t.dsq) + '</p><p class="for">' + RZT.esc(T("Për: ", "For: ") + (l === "en" ? t.fen : t.fsq)) + "</p>" +
         '<div class="rz-tpl-actions"><button type="button" class="rz-btn ghost" data-open="' + t.id + '">' + T("Shiko", "Preview") + '</button>' +
         '<a class="rz-btn" href="editor.html?t=' + t.id + '">' + T("Përdore", "Use it") + "</a></div></div></article>";
@@ -52,6 +58,7 @@
   dlg.addEventListener("click", function (e) { if (e.target === dlg && dlg.close) dlg.close(); });
 
   draw();
+  if (window.RZ && RZ.templateSettings) RZ.templateSettings().then(function (rows) { applySettings(rows); draw(); });
   document.addEventListener("rz:lang", draw);
   window.addEventListener("resize", function () { grid.querySelectorAll(".rz-tpl-thumb").forEach(fit); });
   if (location.hash && document.getElementById(location.hash.slice(1))) {

@@ -1,4 +1,5 @@
-/* Rezyme.al admin dashboard. All numbers come from admin-only database functions; CV contents are never loaded here. */
+/* Rezyme.al admin dashboard. All numbers come from admin-only database functions; CV contents are never loaded here.
+   Class names use "pnl-" (not "ad-") so ad blockers don't hide the dashboard. */
 (function () {
   var R = window.RZ, sb = R && R.sb;
   var $ = function (id) { return document.getElementById(id); };
@@ -9,11 +10,12 @@
     if (!d) return "–";
     try { return new Date(d).toLocaleString(R.lang() === "en" ? "en-GB" : "sq-AL", time ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; }
   }
-  var stats = null, users = [], messages = [];
+  function fail(r) { if (r && r.error) { R.toast(R.errorText(r.error), true); return true; } return false; }
+  var stats = null, users = [], messages = [], news = [], tpls = [], codes = [];
   var PLANS = { falas: ["Falas", "Free"], student: ["Student", "Student"], pro: ["Pro", "Pro"], biznes: ["Biznes", "Business"] };
+  function planName(p) { return PLANS[p] ? PLANS[p][R.lang() === "en" ? 1 : 0] : p; }
 
   function deny(text) { var d = $("pnl-denied"); d.hidden = false; d.textContent = text; $("pnl-app").hidden = true; }
-
   if (!sb) return deny("Nuk u lidhëm dot me serverin. / Couldn't reach the server.");
 
   R.requireLogin("admin.html").then(function (u) {
@@ -29,115 +31,321 @@
     $("pnl-when").textContent = T("Përditësuar: ", "Updated: ") + date(new Date(), true);
     return Promise.all([
       sb.rpc("admin_stats"),
-      sb.rpc("admin_users", { search: $("pnl-search").value.trim(), lim: 500 }),
-      sb.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(300)
+      sb.rpc("admin_users", { search: $("pnl-search").value.trim(), lim: 2000 }),
+      sb.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(300),
+      sb.from("announcements").select("*").order("created_at", { ascending: false }),
+      sb.from("templates").select("id,name_sq,name_en,sort,is_active,badge").order("sort"),
+      sb.from("promo_codes").select("*").order("created_at", { ascending: false })
     ]).then(function (r) {
-      if (r[0].error) return R.toast(R.errorText(r[0].error), true);
-      stats = r[0].data; users = r[1].data || []; messages = r[2].data || [];
-      paintOverview(); paintUsers(); paintMessages();
+      if (fail(r[0])) return;
+      stats = r[0].data; users = r[1].data || []; messages = r[2].data || []; news = r[3].data || []; tpls = r[4].data || []; codes = r[5].data || [];
+      paintAll();
     });
   }
+  function paintAll() { paintOverview(); paintUsers(); paintMessages(); paintNews(); paintTpls(); paintCodes(); }
 
-  /* ---------- overview ---------- */
+  /* ================= Overview ================= */
+  function dayChart(title, days, color) {
+    var max = Math.max(1, Math.max.apply(null, (days || []).map(function (d) { return d.n; })));
+    var total = (days || []).reduce(function (a, d) { return a + d.n; }, 0);
+    return '<div class="pnl-mini"><div class="pnl-mini-head"><b>' + esc(title) + "</b><span>" + n(total) + "</span></div>" +
+      '<div class="pnl-days">' + (days || []).map(function (d) {
+        return '<div class="pnl-day" title="' + esc(date(d.day) + ": " + d.n) + '"><i style="height:' + (d.n ? Math.max(5, d.n / max * 100) : 0) + "%;background:" + color + '"></i></div>';
+      }).join("") + "</div>" +
+      (days && days.length ? '<div class="pnl-days-axis"><span>' + esc(date(days[0].day)) + "</span><span>" + esc(date(days[days.length - 1].day)) + "</span></div>" : "") + "</div>";
+  }
+  function bars(el, rows, label) {
+    var m = Math.max(1, Math.max.apply(null, rows.map(function (x) { return x.n; }).concat([0])));
+    $(el).innerHTML = rows.length ? rows.map(function (x) {
+      return '<div class="pnl-bar"><span>' + esc(label(x)) + '</span><div><i style="width:' + (x.n / m * 100) + '%"></i></div><b>' + n(x.n) + "</b></div>";
+    }).join("") : '<p class="rz-help">' + T("Ende pa të dhëna.", "No data yet.") + "</p>";
+  }
   function paintOverview() {
     var s = stats;
     var kpis = [
       [T("Llogari", "Accounts"), s.accounts, "+" + n(s.accounts_7d) + T(" këtë javë", " this week")],
       [T("Studentë", "Students"), s.students, s.accounts ? Math.round(s.students / s.accounts * 100) + "% " + T("e llogarive", "of accounts") : ""],
       [T("CV të krijuara", "CVs created"), s.cvs, "+" + n(s.cvs_7d) + T(" këtë javë", " this week")],
-      [T("CV të ndara me lidhje", "CVs shared by link"), s.shared, ""],
+      [T("PDF të shkarkuara", "PDFs downloaded"), s.pdf, "+" + n(s.pdf_7d) + T(" këtë javë · ", " this week · ") + n(s.pdf_guests) + T(" pa llogari", " without account")],
+      [T("CV të ndara", "Shared CVs"), s.shared, n(s.shared_views) + T(" shikime", " views")],
       [T("Letra motivimi", "Cover letters"), s.letters, ""],
-      [T("Email të konfirmuar", "Confirmed emails"), s.confirmed, s.accounts ? n(s.accounts - s.confirmed) + T(" pa konfirmuar", " not confirmed") : ""],
-      [T("Mesazhe të hapura", "Open messages"), s.messages_open, s.messages_open ? T("shiko te Mesazhet", "see Messages") : T("asnjë në pritje", "none waiting")]
+      [T("Pa konfirmuar email-in", "Email not confirmed"), s.accounts - s.confirmed, s.accounts - s.confirmed ? T("dërgo sërish te Llogaritë", "resend from Accounts") : T("të gjithë e kanë konfirmuar", "everyone confirmed"), s.accounts - s.confirmed > 0],
+      [T("Mesazhe të hapura", "Open messages"), s.messages_open, s.messages_late ? n(s.messages_late) + T(" presin mbi 24 orë", " waiting over 24 hours") : (s.messages_open ? T("shiko te Mesazhet", "see Messages") : T("asnjë në pritje", "none waiting")), s.messages_late > 0],
+      [T("Të bllokuara", "Blocked"), s.blocked, ""]
     ];
-    $("pnl-kpis").innerHTML = kpis.map(function (k, i) {
-      return '<div class="pnl-kpi' + (i === 6 && k[1] ? " hot" : "") + '"><small>' + esc(k[0]) + "</small><b>" + n(k[1]) + "</b><span>" + esc(k[2]) + "</span></div>";
+    $("pnl-kpis").innerHTML = kpis.map(function (k) {
+      return '<div class="pnl-kpi' + (k[3] ? " hot" : "") + '"><small>' + esc(k[0]) + "</small><b>" + n(k[1]) + "</b><span>" + esc(k[2]) + "</span></div>";
     }).join("");
     var c = $("pnl-msg-count"); c.hidden = !s.messages_open; c.textContent = s.messages_open;
 
-    var days = s.signups_by_day || [], max = Math.max(1, Math.max.apply(null, days.map(function (d) { return d.n; })));
-    $("pnl-days").innerHTML = days.map(function (d) {
-      return '<div class="pnl-day" title="' + esc(date(d.day) + ": " + d.n) + '"><i style="height:' + (d.n ? Math.max(4, d.n / max * 100) : 0) + '%"></i>' + (d.n ? "<em>" + d.n + "</em>" : "") + "</div>";
-    }).join("");
-    $("pnl-days-axis").innerHTML = days.length ? "<span>" + esc(date(days[0].day)) + "</span><span>" + esc(date(days[days.length - 1].day)) + "</span>" : "";
+    $("pnl-trio").innerHTML = dayChart(T("Regjistrime", "Sign-ups"), s.signups_by_day, "#D0262E") + dayChart(T("CV të reja", "New CVs"), s.cvs_by_day, "#1C2033") + dayChart(T("PDF të shkarkuara", "PDF downloads"), s.pdf_by_day, "#0F766E");
 
-    function bars(el, rows, label) {
-      var m = Math.max(1, Math.max.apply(null, rows.map(function (x) { return x.n; }).concat([0])));
-      $(el).innerHTML = rows.length ? rows.map(function (x) {
-        return '<div class="pnl-bar"><span>' + esc(label(x)) + '</span><div><i style="width:' + (x.n / m * 100) + '%"></i></div><b>' + n(x.n) + "</b></div>";
-      }).join("") : '<p class="rz-help">' + T("Ende pa të dhëna.", "No data yet.") + "</p>";
-    }
+    var f = s.funnel || {}, top = Math.max(1, f.accounts || 0);
+    var steps = [[T("U regjistruan", "Signed up"), f.accounts], [T("Konfirmuan email-in", "Confirmed email"), f.confirmed], [T("Krijuan një CV", "Created a CV"), f.with_cv], [T("Shkarkuan PDF", "Downloaded a PDF"), f.with_pdf]];
+    $("pnl-funnel").innerHTML = steps.map(function (st, i) {
+      var pct = Math.round((st[1] || 0) / top * 100), prev = i ? steps[i - 1][1] : null;
+      var drop = i && prev ? Math.round((1 - (st[1] || 0) / prev) * 100) : null;
+      return '<div class="pnl-step"><div class="pnl-step-label"><b>' + esc(st[0]) + "</b><span>" + n(st[1]) + " · " + pct + "%</span></div>" +
+        '<div class="pnl-step-bar"><i style="width:' + Math.max(pct, st[1] ? 2 : 0) + '%"></i></div>' +
+        (drop !== null && drop > 0 ? '<small class="pnl-drop">−' + drop + T("% nga hapi i mëparshëm", "% from the previous step") + "</small>" : "") + "</div>";
+    }).join("");
+
     bars("pnl-templates", s.templates || [], function (x) { return x.name; });
     bars("pnl-unis", s.universities || [], function (x) { return x.domain; });
     var langs = s.languages || {};
     bars("pnl-langs", Object.keys(langs).map(function (k) { return { n: langs[k], k: k }; }), function (x) { return x.k === "en" ? T("Anglisht", "English") : T("Shqip", "Albanian"); });
   }
 
-  /* ---------- accounts ---------- */
+  /* ================= Accounts ================= */
+  function filteredUsers() {
+    var f = $("pnl-filter").value;
+    return users.filter(function (u) {
+      if (f === "unconfirmed") return !u.confirmed;
+      if (f === "students") return u.plan === "student" || u.is_student;
+      if (f === "blocked") return u.blocked;
+      if (f === "nocv") return !Number(u.cv_count);
+      return true;
+    });
+  }
+  function paintFilter() {
+    var labels = { all: ["Të gjitha", "All"], unconfirmed: ["Pa konfirmuar", "Not confirmed"], students: ["Studentë", "Students"], blocked: ["Të bllokuara", "Blocked"], nocv: ["Pa asnjë CV", "No CV yet"] };
+    [].forEach.call($("pnl-filter").options, function (o) { o.textContent = labels[o.value][R.lang() === "en" ? 1 : 0]; });
+  }
   function paintUsers() {
-    $("pnl-user-count").textContent = n(users.length) + T(" llogari", " accounts");
-    $("pnl-users").innerHTML = users.length ? users.map(function (u) {
-      var plan = PLANS[u.plan] ? PLANS[u.plan][R.lang() === "en" ? 1 : 0] : u.plan;
-      return '<tr data-id="' + esc(u.id) + '"><td><b>' + esc(u.full_name || "–") + "</b>" + (u.university ? "<br><small>" + esc(u.university) + "</small>" : "") + "</td>" +
-        "<td>" + esc(u.email) + (u.confirmed ? "" : '<br><small class="pnl-warn">' + T("pa konfirmuar", "not confirmed") + "</small>") + "</td>" +
-        '<td><span class="rz-badge">' + esc(plan) + "</span></td><td>" + n(u.cv_count) + "</td><td>" + n(u.letter_count) + "</td>" +
-        "<td>" + esc(date(u.created_at)) + "</td><td>" + esc(date(u.last_sign_in, true)) + "</td>" +
-        '<td><label class="sr-only" for="pl-' + esc(u.id) + '">' + T("Ndrysho paketën", "Change plan") + '</label><select class="rz-in pnl-plan" id="pl-' + esc(u.id) + '">' +
-        Object.keys(PLANS).map(function (p) { return '<option value="' + p + '"' + (p === u.plan ? " selected" : "") + ">" + PLANS[p][R.lang() === "en" ? 1 : 0] + "</option>"; }).join("") + "</select></td></tr>";
-    }).join("") : '<tr><td colspan="8" class="rz-help">' + T("Asnjë llogari.", "No accounts.") + "</td></tr>";
+    paintFilter();
+    var list = filteredUsers();
+    $("pnl-user-count").textContent = n(list.length) + T(" llogari", " accounts");
+    $("pnl-users").innerHTML = list.length ? list.map(function (u) {
+      var acts = [];
+      if (!u.confirmed) acts.push('<button class="rz-btn sm ghost" data-act="resend" type="button">' + T("Dërgo konfirmimin", "Resend confirmation") + "</button>");
+      if (!u.is_admin) {
+        acts.push('<button class="rz-btn sm ghost" data-act="' + (u.blocked ? "unblock" : "block") + '" type="button">' + (u.blocked ? T("Zhblloko", "Unblock") : T("Blloko", "Block")) + "</button>");
+        acts.push('<button class="rz-btn sm ghost pnl-danger" data-act="delete" type="button">' + T("Fshi", "Delete") + "</button>");
+      }
+      return '<tr data-id="' + esc(u.id) + '"><td><b>' + esc(u.full_name || "–") + "</b>" + (u.is_admin ? ' <span class="rz-badge">Admin</span>' : "") + (u.university ? "<br><small>" + esc(u.university) + "</small>" : "") + "</td>" +
+        "<td>" + esc(u.email) + (u.confirmed ? "" : '<br><small class="pnl-warn">' + T("pa konfirmuar", "not confirmed") + "</small>") + (u.blocked ? '<br><small class="pnl-warn">' + T("e bllokuar", "blocked") + "</small>" : "") + "</td>" +
+        '<td><label class="sr-only" for="pl-' + esc(u.id) + '">' + T("Paketa", "Plan") + '</label><select class="rz-in pnl-plan" id="pl-' + esc(u.id) + '">' +
+        Object.keys(PLANS).map(function (p) { return '<option value="' + p + '"' + (p === u.plan ? " selected" : "") + ">" + planName(p) + "</option>"; }).join("") + "</select>" +
+        (u.code ? '<br><small>' + T("kodi ", "code ") + esc(u.code) + "</small>" : "") + "</td>" +
+        "<td>" + n(u.cv_count) + "</td><td>" + n(u.pdf_count) + "</td><td>" + esc(date(u.created_at)) + "</td><td>" + esc(date(u.last_sign_in, true)) + "</td>" +
+        '<td><div class="pnl-acts">' + acts.join("") + "</div></td></tr>";
+    }).join("") : '<tr><td colspan="8" class="rz-help">' + T("Asnjë llogari këtu.", "No accounts here.") + "</td></tr>";
   }
   var searchT;
   $("pnl-search").addEventListener("input", function () {
     clearTimeout(searchT);
-    searchT = setTimeout(function () {
-      sb.rpc("admin_users", { search: $("pnl-search").value.trim(), lim: 500 }).then(function (r) { if (!r.error) { users = r.data || []; paintUsers(); } });
-    }, 300);
+    searchT = setTimeout(function () { sb.rpc("admin_users", { search: $("pnl-search").value.trim(), lim: 2000 }).then(function (r) { if (!fail(r)) { users = r.data || []; paintUsers(); } }); }, 300);
   });
+  $("pnl-filter").addEventListener("change", paintUsers);
+  function userOf(el) { var id = el.closest("tr").getAttribute("data-id"); return users.filter(function (x) { return x.id === id; })[0]; }
+
   $("pnl-users").addEventListener("change", function (e) {
     var sel = e.target.closest(".pnl-plan"); if (!sel) return;
-    var id = sel.closest("tr").getAttribute("data-id"), u = users.filter(function (x) { return x.id === id; })[0];
-    if (!confirm(T("Ta ndryshoj paketën e " + (u.email || "") + " në «" + sel.options[sel.selectedIndex].text + "»?", "Change the plan of " + (u.email || "") + " to “" + sel.options[sel.selectedIndex].text + "”?"))) { sel.value = u.plan; return; }
-    sb.rpc("admin_set_plan", { target: id, new_plan: sel.value }).then(function (r) {
-      if (r.error) { sel.value = u.plan; return R.toast(R.errorText(r.error), true); }
-      u.plan = sel.value; R.toast(T("Paketa u ndryshua.", "Plan changed.")); paintUsers();
+    var u = userOf(sel);
+    if (!confirm(T("Ta ndryshoj paketën e " + u.email + " në «" + sel.options[sel.selectedIndex].text + "»?", "Change the plan of " + u.email + " to “" + sel.options[sel.selectedIndex].text + "”?"))) { sel.value = u.plan; return; }
+    sb.rpc("admin_set_plan", { target: u.id, new_plan: sel.value }).then(function (r) {
+      if (fail(r)) { sel.value = u.plan; return; }
+      u.plan = sel.value; u.is_student = sel.value === "student"; R.toast(T("Paketa u ndryshua.", "Plan changed.")); paintUsers();
     });
   });
+  $("pnl-users").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var u = userOf(b), act = b.getAttribute("data-act");
+    if (act === "resend") {
+      b.disabled = true;
+      sb.auth.resend({ type: "signup", email: u.email, options: { emailRedirectTo: R.siteUrl("llogaria.html") } }).then(function (r) {
+        b.disabled = false;
+        if (fail(r)) return;
+        R.toast(T("Email-i i konfirmimit u dërgua sërish te ", "Confirmation email sent again to ") + u.email);
+      });
+    } else if (act === "block" || act === "unblock") {
+      var block = act === "block";
+      if (block && !confirm(T("Ta bllokoj " + u.email + "? Nuk do të mund të hyjë më derisa ta zhbllokosh.", "Block " + u.email + "? They won't be able to log in until you unblock them."))) return;
+      sb.rpc("admin_block_user", { target: u.id, block: block }).then(function (r) {
+        if (fail(r)) return;
+        u.blocked = block; stats.blocked += block ? 1 : -1; paintUsers(); paintOverview();
+        R.toast(block ? T("Llogaria u bllokua.", "Account blocked.") : T("Llogaria u zhbllokua.", "Account unblocked."));
+      });
+    } else if (act === "delete") {
+      var typed = prompt(T("Kjo fshin përgjithmonë llogarinë, CV-të, letrat dhe fotot e " + u.email + ". Nuk kthehet mbrapsht.\n\nShkruaj email-in për ta konfirmuar:", "This permanently deletes the account, CVs, letters and photos of " + u.email + ". It can't be undone.\n\nType the email to confirm:"));
+      if (typed === null) return;
+      if (typed.trim().toLowerCase() !== String(u.email).toLowerCase()) return R.toast(T("Email-i nuk përputhet. Asgjë nuk u fshi.", "The email doesn't match. Nothing was deleted."), true);
+      b.disabled = true;
+      // photos first (storage keeps them otherwise), then the account and everything linked to it
+      sb.storage.from("cv-photos").list(u.id, { limit: 1000 }).then(function (r) {
+        var files = (r.data || []).map(function (f) { return u.id + "/" + f.name; });
+        return files.length ? sb.storage.from("cv-photos").remove(files) : null;
+      }).then(function () { return sb.rpc("admin_delete_user", { target: u.id }); }).then(function (r) {
+        b.disabled = false;
+        if (fail(r)) return;
+        users = users.filter(function (x) { return x.id !== u.id; });
+        R.toast(T("Llogaria u fshi.", "Account deleted.")); loadAll();
+      });
+    }
+  });
+  $("pnl-export").addEventListener("click", function () {
+    var list = filteredUsers();
+    var head = ["Emri", "Email", "Paketa", "Universiteti", "Qyteti", "Konfirmuar", "Bllokuar", "CV", "Letra", "PDF", "Kodi", "Regjistruar", "Hyrja e fundit"];
+    function cell(v) { v = v == null ? "" : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+    var rows = list.map(function (u) { return [u.full_name, u.email, u.plan, u.university, u.city, u.confirmed ? "po" : "jo", u.blocked ? "po" : "jo", u.cv_count, u.letter_count, u.pdf_count, u.code, u.created_at, u.last_sign_in].map(cell).join(";"); });
+    var csv = "\ufeff" + head.map(cell).join(";") + "\r\n" + rows.join("\r\n");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "rezyme-llogarite-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
 
-  /* ---------- messages ---------- */
+  /* ================= Messages ================= */
   function paintMessages() {
     var all = $("pnl-show-done").checked;
     var list = messages.filter(function (m) { return all || !m.handled; });
     $("pnl-messages").innerHTML = list.length ? list.map(function (m) {
-      var reply = "mailto:" + encodeURIComponent(m.email) + "?subject=" + encodeURIComponent("Re: " + (m.subject || "Rezyme.al"));
-      return '<article class="rz-card pnl-msg' + (m.handled ? " done" : "") + '" data-id="' + esc(m.id) + '"><div class="pnl-msg-top"><div><b>' + esc(m.name) + "</b> · " + esc(m.email) + "<br><small>" + esc(date(m.created_at, true)) + (m.subject ? " · " + esc(m.subject) : "") + "</small></div>" +
-        '<div class="row-a"><a class="rz-btn sm" href="' + esc(reply) + '">' + T("Përgjigju", "Reply") + "</a>" +
-        '<button class="rz-btn sm ghost" data-done="' + (m.handled ? "0" : "1") + '" type="button">' + (m.handled ? T("Rihape", "Reopen") : T("Shëno si të trajtuar", "Mark as handled")) + "</button></div></div>" +
-        '<p class="pnl-msg-body"></p></article>';
+      var late = !m.handled && Date.now() - new Date(m.created_at).getTime() > 864e5;
+      return '<article class="rz-card pnl-msg' + (m.handled ? " done" : "") + (late ? " late" : "") + '" data-id="' + esc(m.id) + '"><div class="pnl-msg-top"><div><b>' + esc(m.name) + "</b> · " + esc(m.email) + (late ? ' <span class="rz-badge">' + T("mbi 24 orë", "over 24 hours") + "</span>" : "") + "<br><small>" + esc(date(m.created_at, true)) + (m.subject ? " · " + esc(m.subject) : "") + "</small></div>" +
+        '<div class="row-a"><button class="rz-btn sm ghost" data-done="' + (m.handled ? "0" : "1") + '" type="button">' + (m.handled ? T("Rihape", "Reopen") : T("Shëno si të trajtuar", "Mark as handled")) + "</button></div></div>" +
+        '<p class="pnl-msg-body"></p>' +
+        (m.handled ? "" : '<div class="pnl-reply"><label class="sr-only" for="rp-' + esc(m.id) + '">' + T("Përgjigja", "Reply") + '</label><textarea class="rz-in" id="rp-' + esc(m.id) + '" rows="3" placeholder="' + T("Shkruaj përgjigjen këtu…", "Write your reply here…") + '"></textarea>' +
+          '<button class="rz-btn sm" data-reply type="button">' + T("Hap në email-in tim", "Open in my email") + "</button></div>") + "</article>";
     }).join("") : '<div class="rz-card"><p style="margin:0">' + T("Nuk ka mesazhe në pritje.", "No messages waiting.") + "</p></div>";
-    // message text is set as plain text, never as HTML
     $("pnl-messages").querySelectorAll(".pnl-msg").forEach(function (el) {
       var m = messages.filter(function (x) { return x.id === el.getAttribute("data-id"); })[0];
-      el.querySelector(".pnl-msg-body").textContent = m.message;
+      el.querySelector(".pnl-msg-body").textContent = m.message; // plain text, never HTML
     });
   }
-  $("pnl-show-done").addEventListener("change", paintMessages);
-  $("pnl-messages").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-done]"); if (!b) return;
-    var id = b.closest(".pnl-msg").getAttribute("data-id"), done = b.getAttribute("data-done") === "1";
-    sb.from("contact_messages").update({ handled: done }).eq("id", id).then(function (r) {
-      if (r.error) return R.toast(R.errorText(r.error), true);
+  function setHandled(id, done) {
+    return sb.from("contact_messages").update({ handled: done }).eq("id", id).then(function (r) {
+      if (fail(r)) return;
       messages.forEach(function (m) { if (m.id === id) m.handled = done; });
       stats.messages_open = Math.max(0, stats.messages_open + (done ? -1 : 1));
       paintMessages(); paintOverview();
     });
+  }
+  $("pnl-show-done").addEventListener("change", paintMessages);
+  $("pnl-messages").addEventListener("click", function (e) {
+    var card = e.target.closest(".pnl-msg"); if (!card) return;
+    var id = card.getAttribute("data-id"), m = messages.filter(function (x) { return x.id === id; })[0];
+    var d = e.target.closest("[data-done]");
+    if (d) return setHandled(id, d.getAttribute("data-done") === "1");
+    if (e.target.closest("[data-reply]")) {
+      var text = card.querySelector("textarea").value.trim();
+      if (!text) return R.toast(T("Shkruaj përgjigjen fillimisht.", "Write your reply first."), true);
+      var quoted = "\n\n— " + m.name + " (" + date(m.created_at, true) + "):\n> " + String(m.message).split("\n").join("\n> ");
+      location.href = "mailto:" + encodeURIComponent(m.email) + "?subject=" + encodeURIComponent("Re: " + (m.subject || "Rezyme.al")) + "&body=" + encodeURIComponent(text + quoted);
+      setHandled(id, true);
+    }
   });
 
-  /* ---------- tabs, refresh, language ---------- */
+  /* ================= Announcements ================= */
+  function paintNews() {
+    var newest = news.filter(function (a) { return a.active; })[0];
+    $("pnl-news").innerHTML = news.length ? news.map(function (a) {
+      return '<div class="pnl-row" data-id="' + esc(a.id) + '"><div class="pnl-row-main"><b></b>' + (a === newest ? ' <span class="rz-badge">' + T("në faqe tani", "live now") + "</span>" : (a.active ? "" : ' <span class="pnl-muted">' + T("fikur", "off") + "</span>")) +
+        '<small class="pnl-en"></small><small>' + esc(date(a.created_at, true)) + (a.link ? " · " + esc(a.link) : "") + "</small></div>" +
+        '<div class="pnl-acts"><button class="rz-btn sm ghost" data-news="toggle" type="button">' + (a.active ? T("Fike", "Turn off") : T("Ndize", "Turn on")) + '</button><button class="rz-btn sm ghost pnl-danger" data-news="del" type="button">' + T("Fshi", "Delete") + "</button></div></div>";
+    }).join("") : '<p class="rz-help">' + T("Ende asnjë njoftim.", "No announcements yet.") + "</p>";
+    $("pnl-news").querySelectorAll(".pnl-row").forEach(function (el) {
+      var a = news.filter(function (x) { return x.id === el.getAttribute("data-id"); })[0];
+      el.querySelector("b").textContent = a.text_sq;
+      el.querySelector(".pnl-en").textContent = a.text_en ? "EN: " + a.text_en : "";
+    });
+  }
+  $("pnl-news-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var row = { text_sq: $("nw-sq").value.trim(), text_en: $("nw-en").value.trim() || null, link: $("nw-link").value.trim() || null, active: true };
+    if (!row.text_sq) return R.toast(T("Shkruaj tekstin në shqip.", "Write the Albanian text."), true);
+    if (row.link && !/^(https:\/\/|\/|[a-z0-9\-]+\.html)/.test(row.link)) return R.toast(T("Lidhja duhet të fillojë me https:// ose të jetë një faqe si templates.html.", "The link must start with https:// or be a page like templates.html."), true);
+    sb.from("announcements").insert(row).select("*").single().then(function (r) {
+      if (fail(r)) return;
+      news.unshift(r.data); e.target.reset(); paintNews(); R.toast(T("Njoftimi u publikua.", "Announcement published."));
+    });
+  });
+  $("pnl-news").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-news]"); if (!b) return;
+    var id = b.closest(".pnl-row").getAttribute("data-id"), a = news.filter(function (x) { return x.id === id; })[0];
+    if (b.getAttribute("data-news") === "del") {
+      if (!confirm(T("Ta fshij këtë njoftim?", "Delete this announcement?"))) return;
+      sb.from("announcements").delete().eq("id", id).then(function (r) { if (fail(r)) return; news = news.filter(function (x) { return x.id !== id; }); paintNews(); });
+    } else {
+      sb.from("announcements").update({ active: !a.active }).eq("id", id).then(function (r) { if (fail(r)) return; a.active = !a.active; paintNews(); });
+    }
+  });
+
+  /* ================= Templates ================= */
+  function useCount(id) { var t = (stats.templates || []).filter(function (x) { return x.id === id; })[0]; return t ? t.n : 0; }
+  function paintTpls() {
+    $("pnl-tpls").innerHTML = tpls.map(function (t, i) {
+      return '<div class="pnl-row pnl-tpl' + (t.is_active ? "" : " off") + '" data-id="' + esc(t.id) + '"><div class="pnl-order"><button class="rz-icon" data-tpl="up" type="button" aria-label="' + T("Lart", "Up") + '"' + (i ? "" : " disabled") + '>▲</button><button class="rz-icon" data-tpl="down" type="button" aria-label="' + T("Poshtë", "Down") + '"' + (i < tpls.length - 1 ? "" : " disabled") + ">▼</button></div>" +
+        '<div class="pnl-row-main"><b>' + (i + 1) + ". " + esc(R.lang() === "en" ? t.name_en : t.name_sq) + "</b><small>" + n(useCount(t.id)) + T(" CV e përdorin", " CVs use it") + "</small></div>" +
+        '<label class="sr-only" for="bd-' + esc(t.id) + '">' + T("Etiketa", "Badge") + '</label><input class="rz-in pnl-badge-in" data-tpl="badge" id="bd-' + esc(t.id) + '" maxlength="20" placeholder="' + T("Etiketë, p.sh. E re", "Badge, e.g. New") + '" value="' + esc(t.badge || "") + '">' +
+        '<label class="rz-check pnl-switch"><input data-tpl="active" type="checkbox"' + (t.is_active ? " checked" : "") + "> " + T("Në faqe", "On site") + "</label></div>";
+    }).join("");
+  }
+  function saveTpl(t, patch) {
+    return sb.from("templates").update(patch).eq("id", t.id).then(function (r) { if (fail(r)) return false; Object.keys(patch).forEach(function (k) { t[k] = patch[k]; }); return true; });
+  }
+  $("pnl-tpls").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-tpl=up],[data-tpl=down]"); if (!b) return;
+    var id = b.closest(".pnl-row").getAttribute("data-id"), i = tpls.findIndex(function (t) { return t.id === id; });
+    var j = b.getAttribute("data-tpl") === "up" ? i - 1 : i + 1; if (j < 0 || j >= tpls.length) return;
+    var a = tpls[i], c = tpls[j], sa = a.sort, sc = c.sort;
+    if (sa === sc) { sa = i + 1; sc = j + 1; }
+    Promise.all([saveTpl(a, { sort: sc }), saveTpl(c, { sort: sa })]).then(function () {
+      tpls.sort(function (x, y) { return x.sort - y.sort; }); paintTpls();
+    });
+  });
+  $("pnl-tpls").addEventListener("change", function (e) {
+    var el = e.target, row = el.closest(".pnl-row"); if (!row) return;
+    var t = tpls.filter(function (x) { return x.id === row.getAttribute("data-id"); })[0];
+    if (el.getAttribute("data-tpl") === "active") {
+      if (!el.checked && tpls.filter(function (x) { return x.is_active; }).length <= 1) { el.checked = true; return R.toast(T("Duhet të mbetet të paktën një shabllon.", "At least one template must stay on."), true); }
+      saveTpl(t, { is_active: el.checked }).then(function (ok) { if (ok) { paintTpls(); R.toast(T("U ruajt.", "Saved.")); } });
+    }
+    if (el.getAttribute("data-tpl") === "badge") saveTpl(t, { badge: el.value.trim() || null }).then(function (ok) { if (ok) R.toast(T("Etiketa u ruajt.", "Badge saved.")); });
+  });
+
+  /* ================= Codes ================= */
+  function paintCodes() {
+    $("pnl-codes").innerHTML = codes.length ? codes.map(function (c) {
+      var expired = c.expires_at && new Date(c.expires_at) < new Date(), full = c.max_uses && c.uses >= c.max_uses;
+      var state = !c.active ? T("fikur", "off") : expired ? T("ka skaduar", "expired") : full ? T("u mbarua", "used up") : T("aktiv", "active");
+      return '<div class="pnl-row" data-code="' + esc(c.code) + '"><div class="pnl-row-main"><b class="pnl-code">' + esc(c.code) + '</b> <span class="rz-badge">' + esc(planName(c.plan)) + '</span> <span class="pnl-muted">' + esc(state) + "</span>" +
+        "<small>" + n(c.uses) + (c.max_uses ? " / " + n(c.max_uses) : "") + T(" përdorime", " uses") + (c.expires_at ? T(" · deri më ", " · until ") + esc(date(c.expires_at)) : "") + (c.note ? " · " + esc(c.note) : "") + "</small></div>" +
+        '<div class="pnl-acts"><button class="rz-btn sm ghost" data-c="copy" type="button">' + T("Kopjo", "Copy") + '</button><button class="rz-btn sm ghost" data-c="toggle" type="button">' + (c.active ? T("Fike", "Turn off") : T("Ndize", "Turn on")) + '</button><button class="rz-btn sm ghost pnl-danger" data-c="del" type="button">' + T("Fshi", "Delete") + "</button></div></div>";
+    }).join("") : '<p class="rz-help">' + T("Ende asnjë kod.", "No codes yet.") + "</p>";
+  }
+  $("cd-random").addEventListener("click", function () {
+    var a = new Uint8Array(4); crypto.getRandomValues(a);
+    $("cd-code").value = "RZ-" + Array.prototype.map.call(a, function (b) { return "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]; }).join("");
+  });
+  $("pnl-code-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var code = $("cd-code").value.trim().toUpperCase().replace(/\s+/g, "-");
+    if (!/^[A-Z0-9\-]{3,30}$/.test(code)) return R.toast(T("Kodi: 3–30 shkronja, numra ose viza (-).", "Code: 3–30 letters, digits or dashes (-)."), true);
+    var max = parseInt($("cd-max").value, 10), exp = $("cd-exp").value;
+    var row = { code: code, plan: $("cd-plan").value, note: $("cd-note").value.trim() || null, max_uses: max > 0 ? max : null, expires_at: exp ? new Date(exp + "T23:59:59").toISOString() : null };
+    sb.from("promo_codes").insert(row).select("*").single().then(function (r) {
+      if (r.error && /duplicate|unique/i.test(r.error.message)) return R.toast(T("Ky kod ekziston tashmë.", "This code already exists."), true);
+      if (fail(r)) return;
+      codes.unshift(r.data); e.target.reset(); paintCodes(); R.toast(T("Kodi u krijua: ", "Code created: ") + code);
+    });
+  });
+  $("pnl-codes").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-c]"); if (!b) return;
+    var code = b.closest(".pnl-row").getAttribute("data-code"), c = codes.filter(function (x) { return x.code === code; })[0], act = b.getAttribute("data-c");
+    if (act === "copy") return (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { R.toast(T("Kodi u kopjua.", "Code copied.")); }, function () { prompt(T("Kopjo kodin:", "Copy the code:"), code); });
+    if (act === "del") {
+      if (!confirm(T("Ta fshij kodin " + code + "? Paketat e aktivizuara mbeten.", "Delete code " + code + "? Plans already switched on stay."))) return;
+      return sb.from("promo_codes").delete().eq("code", code).then(function (r) { if (fail(r)) return; codes = codes.filter(function (x) { return x.code !== code; }); paintCodes(); });
+    }
+    sb.from("promo_codes").update({ active: !c.active }).eq("code", code).then(function (r) { if (fail(r)) return; c.active = !c.active; paintCodes(); });
+  });
+
+  /* ================= Tabs, refresh, language ================= */
   document.querySelector(".pnl-tabs").addEventListener("click", function (e) {
     var b = e.target.closest("[data-tab]"); if (!b) return;
     document.querySelectorAll(".pnl-tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
     document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== b.getAttribute("data-tab"); });
   });
   $("pnl-refresh").addEventListener("click", function () { if (stats) loadAll(); });
-  document.addEventListener("rz:lang", function () { if (stats) { paintOverview(); paintUsers(); paintMessages(); } });
+  document.addEventListener("rz:lang", function () { if (stats) paintAll(); });
 })();

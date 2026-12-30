@@ -180,10 +180,16 @@
   $("ed-lang").addEventListener("click", function (e) { var b = e.target.closest("[data-l]"); if (!b) return; st.language = b.getAttribute("data-l"); paintTools(); changed(); });
   $("ed-title").addEventListener("input", function () { st.title = this.value; changed(true); });
 
+  var tplRows = null;
+  if (R.templateSettings) R.templateSettings().then(function (rows) { tplRows = rows; });
   var dlg = $("ed-tpl-dialog");
   $("ed-tpl-btn").addEventListener("click", function () {
     var data = isEmpty(st.data) ? RZT.sample : st.data;
-    $("ed-tpl-grid").innerHTML = RZT.list.map(function (t) { return '<button aria-pressed="' + (t.id === st.template) + '" data-t="' + t.id + '" type="button"><div class="box">' + RZT.render(t.id, data, st.language, st.accent) + '</div><span class="n">' + esc(t[R.lang()]) + "</span></button>"; }).join("");
+    var list = RZT.list.slice(), badges = {};
+    if (tplRows && tplRows.length) {
+      list = tplRows.filter(function (r) { return r.is_active || r.id === st.template; }).map(function (r) { badges[r.id] = r.badge || ""; return RZT.list.filter(function (t) { return t.id === r.id; })[0]; }).filter(Boolean);
+    }
+    $("ed-tpl-grid").innerHTML = list.map(function (t) { return '<button aria-pressed="' + (t.id === st.template) + '" data-t="' + t.id + '" type="button"><div class="box">' + RZT.render(t.id, data, st.language, st.accent) + '</div><span class="n">' + esc(t[R.lang()]) + (badges[t.id] ? ' <span class="badge">' + esc(badges[t.id]) + "</span>" : "") + "</span></button>"; }).join("");
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
     $("ed-tpl-grid").querySelectorAll(".box").forEach(function (b) { b.firstElementChild.style.transform = "scale(" + b.clientWidth / 794 + ")"; });
   });
@@ -206,6 +212,7 @@
       R.toast(T("Te «Destinacioni» zgjidh «Ruaj si PDF».", "Under “Destination”, choose “Save as PDF”."));
       var old = document.title; document.title = (st.data.name || "CV") + (LETTER ? " - " + T("Letër motivimi", "Cover letter") : " - CV");
       window.print(); setTimeout(function () { document.title = old; }, 1000);
+      if (R.track) R.track(LETTER ? "pdf_letter" : "pdf_cv");
     }, 150);
   });
   $("ed-save").addEventListener("click", function () {

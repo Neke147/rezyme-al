@@ -24,7 +24,7 @@ What the first migration sets up:
 
 ## Admin dashboard
 
-`admin.html` (not linked from the site). Shows account numbers, sign-ups, template use, the account list (with plan changes) and contact messages. CV contents are never shown.
+`admin.html` (not linked from the site). Tabs: Overview (numbers, 30-day charts for sign-ups / CVs / PDFs, sign-up-to-PDF funnel), Accounts (search, filters, CSV export, plan changes, resend confirmation, block, delete), Messages (reply via your email app), Announcements (banner on the site), Templates (on/off, order, badges) and Codes (promo / partner codes that switch on a plan). CV contents are never shown.
 
 Admins are listed by email in the `admins` table, which is filled in the Supabase SQL editor, not in this repository:
 

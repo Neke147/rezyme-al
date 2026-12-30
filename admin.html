@@ -91,6 +91,7 @@
 <button aria-selected="true" data-tab="overview" role="tab" type="button"><span data-en="Overview">Përmbledhje</span></button>
 <button aria-selected="false" data-tab="users" role="tab" type="button"><span data-en="Accounts">Llogaritë</span></button>
 <button aria-selected="false" data-tab="messages" role="tab" type="button"><span data-en="Messages">Mesazhet</span> <span class="rz-badge" hidden id="pnl-msg-count"></span></button>
+<button aria-selected="false" data-tab="reports" role="tab" type="button"><span data-en="Reports">Raportet</span></button>
 <button aria-selected="false" data-tab="news" role="tab" type="button"><span data-en="Announcements">Njoftimet</span></button>
 <button aria-selected="false" data-tab="templates" role="tab" type="button"><span data-en="Templates">Shabllonet</span></button>
 <button aria-selected="false" data-tab="codes" role="tab" type="button"><span data-en="Codes">Kodet</span></button>
@@ -127,6 +128,26 @@
 <section data-panel="messages" hidden>
 <div class="pnl-tools" style="margin-bottom:14px"><label class="rz-check" style="margin:0"><input id="pnl-show-done" type="checkbox"/> <span data-en="Show handled messages">Shfaq edhe mesazhet e trajtuara</span></label></div>
 <div id="pnl-messages"></div>
+</section>
+
+<!-- Reports -->
+<section data-panel="reports" hidden>
+<div class="rz-card" style="margin-bottom:18px">
+<p style="margin:0" id="pnl-rep-intro"></p>
+<form class="pnl-tools" id="pnl-list-add" novalidate style="margin:14px 0 0">
+<label class="sr-only" for="la-kind"><span data-en="List">Lista</span></label>
+<select class="rz-in pnl-filter" id="la-kind"><option value="professions">Profesion</option><option value="schools">Shkollë</option><option value="companies">Kompani</option></select>
+<label class="sr-only" for="la-name"><span data-en="Name">Emri</span></label><input class="rz-in" id="la-name" maxlength="160" placeholder="Shto një emër në listë" data-en-ph="Add a name to the list" type="text"/>
+<button class="rz-btn sm" type="submit"><span data-en="Add to list">Shto në listë</span></button>
+</form>
+</div>
+<div class="pnl-grid">
+<div class="rz-card"><h2><span data-en="Professions">Profesionet</span></h2><div class="pnl-bars" id="pnl-rep-prof"></div></div>
+<div class="rz-card"><h2><span data-en="Schools">Shkollat</span></h2><div class="pnl-bars" id="pnl-rep-school"></div></div>
+<div class="rz-card"><h2><span data-en="Companies">Kompanitë</span></h2><div class="pnl-bars" id="pnl-rep-comp"></div></div>
+<div class="rz-card"><h2><span data-en="Cities">Qytetet</span></h2><div class="pnl-bars" id="pnl-rep-city"></div></div>
+</div>
+<p class="rz-help" style="margin-top:12px"><span data-en="Counts are people, not CVs, and show only the name of a profession, school, company or city, never anything else from a CV.">Numërohen personat, jo CV-të, dhe shfaqet vetëm emri i profesionit, shkollës, kompanisë ose qytetit, asgjë tjetër nga CV-ja.</span></p>
 </section>
 
 <!-- Announcements -->

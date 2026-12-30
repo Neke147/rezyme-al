@@ -203,3 +203,8 @@ textarea.rz-in{min-height:96px;resize:vertical;line-height:1.5}
   .pnl-tpl .pnl-badge-in{flex:1 1 140px;max-width:none}
   .pnl-reply,.pnl-reply .rz-btn{width:100%}
 }
+
+.pnl-bar.pnl-rep{grid-template-columns:minmax(0,1fr) minmax(0,110px) 36px auto}
+.pnl-new{font-style:normal;font-size:11px;color:var(--red-deep);background:var(--red-tint);border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.pnl-add{min-height:30px;padding:0 8px;font-size:12px}
+@media (max-width:700px){.pnl-bar.pnl-rep{grid-template-columns:minmax(0,1fr) 60px 30px auto}.pnl-new{display:none}}

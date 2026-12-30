@@ -11,7 +11,7 @@
     try { return new Date(d).toLocaleString(R.lang() === "en" ? "en-GB" : "sq-AL", time ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; }
   }
   function fail(r) { if (r && r.error) { R.toast(R.errorText(r.error), true); return true; } return false; }
-  var stats = null, users = [], messages = [], news = [], tpls = [], codes = [];
+  var stats = null, users = [], messages = [], news = [], tpls = [], codes = [], reports = null;
   var PLANS = { falas: ["Falas", "Free"], student: ["Student", "Student"], pro: ["Pro", "Pro"], biznes: ["Biznes", "Business"] };
   function planName(p) { return PLANS[p] ? PLANS[p][R.lang() === "en" ? 1 : 0] : p; }
 
@@ -35,14 +35,61 @@
       sb.from("contact_messages").select("*").order("created_at", { ascending: false }).limit(300),
       sb.from("announcements").select("*").order("created_at", { ascending: false }),
       sb.from("templates").select("id,name_sq,name_en,sort,is_active,badge").order("sort"),
-      sb.from("promo_codes").select("*").order("created_at", { ascending: false })
+      sb.from("promo_codes").select("*").order("created_at", { ascending: false }),
+      sb.rpc("admin_reports")
     ]).then(function (r) {
       if (fail(r[0])) return;
       stats = r[0].data; users = r[1].data || []; messages = r[2].data || []; news = r[3].data || []; tpls = r[4].data || []; codes = r[5].data || [];
+      reports = r[6].error ? null : r[6].data;
       paintAll();
     });
   }
-  function paintAll() { paintOverview(); paintUsers(); paintMessages(); paintNews(); paintTpls(); paintCodes(); }
+  function paintAll() { paintOverview(); paintUsers(); paintMessages(); paintNews(); paintTpls(); paintCodes(); paintReports(); }
+
+  /* ================= Reports ================= */
+  var KIND_OF = { "pnl-rep-prof": "professions", "pnl-rep-school": "schools", "pnl-rep-comp": "companies" };
+  function repBars(el, rows) {
+    var kind = KIND_OF[el];
+    var m = Math.max(1, Math.max.apply(null, rows.map(function (x) { return x.n; }).concat([0])));
+    $(el).innerHTML = rows.length ? rows.map(function (x) {
+      var add = kind && x.listed === false ? '<button class="rz-btn sm ghost pnl-add" data-add-list="' + kind + '" data-name="' + esc(x.name) + '" type="button" title="' + T("Shto në listë", "Add to list") + '">+ ' + T("Listë", "List") + "</button>" : "";
+      return '<div class="pnl-bar pnl-rep"><span title="' + esc(x.name) + '">' + esc(x.name) + (kind && x.listed === false ? ' <em class="pnl-new">' + T("jo në listë", "not listed") + "</em>" : "") + '</span><div><i style="width:' + (x.n / m * 100) + '%"></i></div><b>' + n(x.n) + "</b>" + add + "</div>";
+    }).join("") : '<p class="rz-help">' + T("Ende pa të dhëna. Shfaqen kur njerëzit plotësojnë CV-të.", "No data yet. It appears as people fill in their CVs.") + "</p>";
+  }
+  function paintReports() {
+    var r = reports;
+    if (!r) { $("pnl-rep-intro").textContent = T("Raportet nuk u ngarkuan. Provo «Rifresko».", "Reports didn't load. Try Refresh."); return; }
+    var ls = r.list_sizes || {};
+    $("pnl-rep-intro").textContent = T("Bazuar në ", "Based on ") + n(r.people_with_cv) + T(" persona me CV. Në listat e sugjerimeve: ", " people with a CV. In the suggestion lists: ") +
+      n(ls.professions) + T(" profesione, ", " professions, ") + n(ls.schools) + T(" shkolla, ", " schools, ") + n(ls.companies) + T(" kompani. Emrat «jo në listë» mund t’i shtosh me një klikim.", " companies. Names marked “not listed” can be added with one click.");
+    repBars("pnl-rep-prof", r.professions || []);
+    repBars("pnl-rep-school", r.schools || []);
+    repBars("pnl-rep-comp", r.companies || []);
+    repBars("pnl-rep-city", r.cities || []);
+  }
+  function addToList(kind, name) {
+    name = String(name || "").trim(); if (name.length < 2) return Promise.resolve(false);
+    var row = kind === "professions" ? { name_sq: name } : kind === "schools" ? { name: name, kind: /gjimnaz|shkoll[aë] e mesme/i.test(name) ? "shkollë e mesme" : /profesional/i.test(name) ? "shkollë profesionale" : "tjetër" } : { name: name };
+    return sb.from(kind).insert(row).then(function (res) {
+      if (res.error && /duplicate|unique/i.test(res.error.message)) { R.toast(T("Ky emër është tashmë në listë.", "This name is already in the list.")); return true; }
+      if (fail(res)) return false;
+      try { localStorage.removeItem("rz-lists-v1"); } catch (e) {}
+      R.toast(T("U shtua në listë: ", "Added to the list: ") + name);
+      return true;
+    });
+  }
+  $("pnl-list-add").addEventListener("submit", function (e) {
+    e.preventDefault();
+    addToList($("la-kind").value, $("la-name").value).then(function (ok) { if (ok) { $("la-name").value = ""; sb.rpc("admin_reports").then(function (r) { if (!r.error) { reports = r.data; paintReports(); } }); } });
+  });
+  document.querySelector("[data-panel=reports]").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-add-list]"); if (!b) return;
+    b.disabled = true;
+    addToList(b.getAttribute("data-add-list"), b.getAttribute("data-name")).then(function (ok) {
+      if (!ok) { b.disabled = false; return; }
+      sb.rpc("admin_reports").then(function (r) { if (!r.error) { reports = r.data; paintReports(); } });
+    });
+  });
 
   /* ================= Overview ================= */
   function dayChart(title, days, color) {
@@ -107,7 +154,12 @@
       return true;
     });
   }
+  function paintKinds() {
+    var k = { professions: ["Profesion", "Profession"], schools: ["Shkollë", "School"], companies: ["Kompani", "Company"] };
+    [].forEach.call($("la-kind").options, function (o) { o.textContent = k[o.value][R.lang() === "en" ? 1 : 0]; });
+  }
   function paintFilter() {
+    paintKinds();
     var labels = { all: ["Të gjitha", "All"], unconfirmed: ["Pa konfirmuar", "Not confirmed"], students: ["Studentë", "Students"], blocked: ["Të bllokuara", "Blocked"], nocv: ["Pa asnjë CV", "No CV yet"] };
     [].forEach.call($("pnl-filter").options, function (o) { o.textContent = labels[o.value][R.lang() === "en" ? 1 : 0]; });
   }

@@ -77,7 +77,31 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", banner); else banner();
 
+  /* Suggestion lists (professions, schools, companies), kept in the browser for a day. */
+  var listsPromise = null;
+  function lists() {
+    if (listsPromise) return listsPromise;
+    var KEY = "rz-lists-v1";
+    try {
+      var c = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (c && Date.now() - c.at < 864e5) { listsPromise = Promise.resolve(c.data); return listsPromise; }
+    } catch (e) {}
+    if (!sb) return Promise.resolve(null);
+    listsPromise = Promise.all([
+      sb.from("professions").select("name_sq,name_en,category").order("name_sq").limit(5000),
+      sb.from("schools").select("name,short,kind,city").order("name").limit(5000),
+      sb.from("companies").select("name,sector,city").order("name").limit(5000)
+    ]).then(function (r) {
+      if (r[0].error || r[1].error || r[2].error) return null;
+      var data = { professions: r[0].data, schools: r[1].data, companies: r[2].data };
+      try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
+      return data;
+    }, function () { return null; });
+    return listsPromise;
+  }
+
   window.RZ = {
+    lists: lists,
     track: track,
     templateSettings: templateSettings,
     sb: sb,

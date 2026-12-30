@@ -36,7 +36,7 @@
     var v = get(path), id = "f-" + path.replace(/[^a-z0-9]/gi, "-");
     var input = opts.area
       ? '<textarea class="rz-in" id="' + id + '" data-p="' + path + '" rows="' + (opts.rows || 4) + '" placeholder="' + esc(opts.ph || "") + '">' + esc(v) + "</textarea>"
-      : '<input class="rz-in" id="' + id + '" data-p="' + path + '" type="' + (opts.type || "text") + '" value="' + esc(v) + '" placeholder="' + esc(opts.ph || "") + '"' + (opts.ac ? ' autocomplete="' + opts.ac + '"' : "") + ">";
+      : '<input class="rz-in" id="' + id + '" data-p="' + path + '" type="' + (opts.type || "text") + '" value="' + esc(v) + '" placeholder="' + esc(opts.ph || "") + '"' + (opts.ac ? ' autocomplete="' + opts.ac + '"' : "") + (opts.list ? ' list="' + opts.list + '" autocomplete="off"' : "") + ">";
     return '<div class="rz-field"><label for="' + id + '">' + T(sq, en) + "</label>" + input + (opts.help ? '<p class="rz-help">' + T(opts.help[0], opts.help[1]) + "</p>" : "") + "</div>";
   }
   function get(path) {
@@ -70,20 +70,20 @@
     var html =
       sec("personal", "Të dhënat personale", "Personal details", photo +
         field("name", "Emri i plotë", "Full name", { ph: "p.sh. Arta Hoxha", ac: "name" }) +
-        field("title", "Profesioni ose pozicioni", "Job title", { ph: T("p.sh. Menaxhere Marketingu", "e.g. Marketing Manager") }) +
+        field("title", "Profesioni ose pozicioni", "Job title", { ph: T("Fillo të shkruash, p.sh. Infermier/e", "Start typing, e.g. Nurse"), list: "dl-prof", help: ["Zgjidh nga lista ose shkruaj tëndin.", "Pick from the list or type your own."] }) +
         '<div class="rz-grid2">' + field("email", "Email", "Email", { type: "email", ac: "email" }) + field("phone", "Telefon", "Phone", { type: "tel", ac: "tel" }) + "</div>" +
-        '<div class="rz-grid2">' + field("city", "Qyteti", "City", { ph: T("p.sh. Tiranë, Shqipëri", "e.g. Tirana, Albania") }) + field("web", "LinkedIn ose faqja", "LinkedIn or website", { ph: "linkedin.com/in/…" }) + "</div>", open.indexOf("personal") > -1) +
+        '<div class="rz-grid2">' + field("city", "Qyteti", "City", { ph: T("p.sh. Tiranë, Shqipëri", "e.g. Tirana, Albania"), list: "dl-city" }) + field("web", "LinkedIn ose faqja", "LinkedIn or website", { ph: "linkedin.com/in/…" }) + "</div>", open.indexOf("personal") > -1) +
       sec("summary", "Profili", "Profile", field("summary", "Disa fjali për veten", "A few sentences about you", { area: 1, rows: 5, ph: T("Kush je, çfarë di të bësh mirë dhe çfarë kërkon.", "Who you are, what you do well and what you are looking for."), help: ["2–4 fjali mjaftojnë.", "2–4 sentences are enough."] }), open.indexOf("summary") > -1) +
       sec("exp", "Përvoja e punës", "Work experience", items("exp", function (e, i) {
         return '<div class="rz-item">' + head("exp", i, e.role || T("Punë e re", "New job")) +
-          field("exp." + i + ".role", "Pozicioni", "Position") + '<div class="rz-grid2">' + field("exp." + i + ".org", "Kompania", "Company") + field("exp." + i + ".place", "Qyteti", "City") + "</div>" +
+          field("exp." + i + ".role", "Pozicioni", "Position", { list: "dl-prof" }) + '<div class="rz-grid2">' + field("exp." + i + ".org", "Kompania", "Company", { list: "dl-comp" }) + field("exp." + i + ".place", "Qyteti", "City", { list: "dl-city" }) + "</div>" +
           '<div class="rz-grid2">' + field("exp." + i + ".from", "Nga (viti)", "From (year)", { ph: "2021" }) + (e.current ? '<div class="rz-field"><label>' + T("Deri", "To") + "</label><div class=\"rz-in\" style=\"display:flex;align-items:center;color:var(--ink-soft)\">" + T("Sot", "Present") + "</div></div>" : field("exp." + i + ".to", "Deri (viti)", "To (year)", { ph: "2024" })) + "</div>" +
           '<label class="rz-check"><input data-p="exp.' + i + '.current" type="checkbox"' + (e.current ? " checked" : "") + "> " + T("Punoj ende këtu", "I still work here") + "</label>" +
           field("exp." + i + ".desc", "Çfarë bëje (një rresht për çdo pikë)", "What you did (one line per point)", { area: 1, rows: 4, ph: T("Drejtova një ekip prej 6 vetash\nRrita shitjet me 40%", "Led a team of 6\nGrew sales by 40%") }) + "</div>";
       }, "Shto punë", "Add a job"), open.indexOf("exp") > -1) +
       sec("edu", "Arsimi", "Education", items("edu", function (e, i) {
         return '<div class="rz-item">' + head("edu", i, e.deg || T("Shkollë e re", "New school")) +
-          field("edu." + i + ".deg", "Diploma ose dega", "Degree or subject", { ph: T("p.sh. Bachelor në Ekonomi", "e.g. BSc in Economics") }) + field("edu." + i + ".school", "Shkolla ose universiteti", "School or university") +
+          field("edu." + i + ".deg", "Diploma ose dega", "Degree or subject", { ph: T("p.sh. Bachelor në Ekonomi", "e.g. BSc in Economics") }) + field("edu." + i + ".school", "Shkolla ose universiteti", "School or university", { list: "dl-school" }) +
           '<div class="rz-grid2">' + field("edu." + i + ".from", "Nga", "From", { ph: "2019" }) + field("edu." + i + ".to", "Deri", "To", { ph: "2023" }) + "</div>" +
           field("edu." + i + ".note", "Shënim (opsional)", "Note (optional)", { ph: T("p.sh. Mesatarja 9.2, teza…", "e.g. GPA, thesis…") }) + "</div>";
       }, "Shto shkollë", "Add a school"), open.indexOf("edu") > -1) +
@@ -136,6 +136,24 @@
     en: "Dear Hiring Manager,\n\nI am writing to apply for the [POSITION] role at [COMPANY]. I have [X] years of experience in [FIELD] and I believe I can add value to your team from day one.\n\nIn my most recent role at [PREVIOUS COMPANY], I [ONE RESULT WITH A NUMBER]. I work well in a team, learn quickly and take deadlines seriously.\n\nI would be glad to discuss this further in an interview. Thank you for your time and consideration.\n\nKind regards,\n[YOUR NAME]"
   };
 
+  /* ---------- suggestion lists ---------- */
+  var CITIES = ["Tiranë", "Durrës", "Vlorë", "Shkodër", "Elbasan", "Korçë", "Fier", "Berat", "Lushnjë", "Kavajë", "Pogradec", "Gjirokastër", "Sarandë", "Laç", "Kukës", "Lezhë", "Patos", "Krujë", "Peshkopi", "Kuçovë", "Burrel", "Shijak", "Ksamil", "Himarë", "Përmet", "Tepelenë", "Gramsh", "Librazhd", "Rrëshen", "Bajram Curri", "Prishtinë", "Prizren", "Pejë", "Gjakovë", "Ferizaj", "Mitrovicë", "Shkup", "Tetovë", "Ulqin"];
+  function datalists(data) {
+    var old = document.getElementById("rz-datalists"); if (old) old.remove();
+    var en = st.language === "en", box = document.createElement("div"); box.id = "rz-datalists"; box.hidden = true;
+    function dl(id, rows) { return '<datalist id="' + id + '">' + rows.map(function (r) { return '<option value="' + esc(r[0]) + '"' + (r[1] ? ' label="' + esc(r[1]) + '"' : "") + "></option>"; }).join("") + "</datalist>"; }
+    var d = data || {};
+    box.innerHTML =
+      dl("dl-prof", (d.professions || []).map(function (p) { return [en && p.name_en ? p.name_en : p.name_sq, p.category]; })) +
+      dl("dl-school", (d.schools || []).map(function (x) { return [x.name, [x.short, x.city].filter(Boolean).join(" · ")]; })) +
+      dl("dl-comp", (d.companies || []).map(function (x) { return [x.name, [x.sector, x.city].filter(Boolean).join(" · ")]; })) +
+      dl("dl-city", CITIES.map(function (c) { return [c, ""]; }));
+    document.body.appendChild(box);
+  }
+  var listData = null;
+  datalists(null);
+  if (R.lists) R.lists().then(function (d) { listData = d; datalists(d); });
+
   /* ---------- preview ---------- */
   var drawT = null;
   function draw() {
@@ -177,7 +195,7 @@
     document.querySelectorAll("#ed-lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-l") === st.language ? "true" : "false"); });
   }
   $("ed-swatches").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b) return; st.accent = b.getAttribute("data-c"); paintTools(); changed(); });
-  $("ed-lang").addEventListener("click", function (e) { var b = e.target.closest("[data-l]"); if (!b) return; st.language = b.getAttribute("data-l"); paintTools(); changed(); });
+  $("ed-lang").addEventListener("click", function (e) { var b = e.target.closest("[data-l]"); if (!b) return; st.language = b.getAttribute("data-l"); paintTools(); datalists(listData); changed(); });
   $("ed-title").addEventListener("input", function () { st.title = this.value; changed(true); });
 
   var tplRows = null;

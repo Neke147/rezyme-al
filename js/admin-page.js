@@ -122,13 +122,13 @@
         acts.push('<button class="rz-btn sm ghost" data-act="' + (u.blocked ? "unblock" : "block") + '" type="button">' + (u.blocked ? T("Zhblloko", "Unblock") : T("Blloko", "Block")) + "</button>");
         acts.push('<button class="rz-btn sm ghost pnl-danger" data-act="delete" type="button">' + T("Fshi", "Delete") + "</button>");
       }
-      return '<tr data-id="' + esc(u.id) + '"><td><b>' + esc(u.full_name || "–") + "</b>" + (u.is_admin ? ' <span class="rz-badge">Admin</span>' : "") + (u.university ? "<br><small>" + esc(u.university) + "</small>" : "") + "</td>" +
-        "<td>" + esc(u.email) + (u.confirmed ? "" : '<br><small class="pnl-warn">' + T("pa konfirmuar", "not confirmed") + "</small>") + (u.blocked ? '<br><small class="pnl-warn">' + T("e bllokuar", "blocked") + "</small>" : "") + "</td>" +
-        '<td><label class="sr-only" for="pl-' + esc(u.id) + '">' + T("Paketa", "Plan") + '</label><select class="rz-in pnl-plan" id="pl-' + esc(u.id) + '">' +
+      return '<tr data-id="' + esc(u.id) + '"><td class="pnl-td-name"><b>' + esc(u.full_name || "–") + "</b>" + (u.is_admin ? ' <span class="rz-badge">Admin</span>' : "") + (u.university ? "<br><small>" + esc(u.university) + "</small>" : "") + "</td>" +
+        '<td class="pnl-td-email">' + esc(u.email) + (u.confirmed ? "" : '<br><small class="pnl-warn">' + T("pa konfirmuar", "not confirmed") + "</small>") + (u.blocked ? '<br><small class="pnl-warn">' + T("e bllokuar", "blocked") + "</small>" : "") + "</td>" +
+        '<td data-l="' + T("Paketa", "Plan") + '"><label class="sr-only" for="pl-' + esc(u.id) + '">' + T("Paketa", "Plan") + '</label><select class="rz-in pnl-plan" id="pl-' + esc(u.id) + '">' +
         Object.keys(PLANS).map(function (p) { return '<option value="' + p + '"' + (p === u.plan ? " selected" : "") + ">" + planName(p) + "</option>"; }).join("") + "</select>" +
         (u.code ? '<br><small>' + T("kodi ", "code ") + esc(u.code) + "</small>" : "") + "</td>" +
-        "<td>" + n(u.cv_count) + "</td><td>" + n(u.pdf_count) + "</td><td>" + esc(date(u.created_at)) + "</td><td>" + esc(date(u.last_sign_in, true)) + "</td>" +
-        '<td><div class="pnl-acts">' + acts.join("") + "</div></td></tr>";
+        '<td data-l="CV">' + n(u.cv_count) + '</td><td data-l="PDF">' + n(u.pdf_count) + '</td><td data-l="' + T("Regjistruar", "Joined") + '">' + esc(date(u.created_at)) + '</td><td data-l="' + T("Hyrja e fundit", "Last login") + '">' + esc(date(u.last_sign_in, true)) + "</td>" +
+        '<td class="pnl-td-acts">' + (acts.length ? '<div class="pnl-acts">' + acts.join("") + "</div>" : "") + "</td></tr>";
     }).join("") : '<tr><td colspan="8" class="rz-help">' + T("Asnjë llogari këtu.", "No accounts here.") + "</td></tr>";
   }
   var searchT;

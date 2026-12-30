@@ -173,3 +173,33 @@ textarea.rz-in{min-height:96px;resize:vertical;line-height:1.5}
 .pnl-msg.late{border-color:var(--red)}
 .pnl-table td .rz-badge{font-size:11px;padding:1px 8px}
 .pnl-row-main>.rz-badge,.pnl-row-main>.pnl-muted{align-self:flex-start}
+
+/* dashboard on phones */
+@media (max-width: 700px){
+  .rz-admin .rz-acc-top{margin-bottom:16px;align-items:center}
+  .rz-admin .rz-acc-top h1{font-size:26px}
+  .rz-admin .rz-acc-top p{margin:0}
+  .rz-admin .pnl-tabs button{flex:1 1 30%;min-height:44px;font-size:14px;padding:0 4px}
+  .pnl-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pnl-kpi{padding:12px 14px}
+  .pnl-kpi b{font-size:26px}
+  .pnl-kpi span{font-size:12px}
+  .rz-admin .rz-card{padding:18px 16px}
+  .pnl-tools .rz-in,.pnl-filter{max-width:none!important;flex:1 1 100%}
+  .pnl-tools .rz-btn{flex:1 1 auto}
+  .pnl-bar{grid-template-columns:minmax(0,96px) minmax(0,1fr) 36px}
+  /* account list: one card per person instead of a wide table */
+  .pnl-table{min-width:0}
+  .pnl-table thead{display:none}
+  .pnl-table tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .pnl-table td{border:0;padding:0}
+  .pnl-table .pnl-td-name,.pnl-table .pnl-td-email,.pnl-table .pnl-td-acts{grid-column:1/-1}
+  .pnl-table .pnl-td-email{overflow-wrap:anywhere;margin-top:-4px}
+  .pnl-table td[data-l]::before{content:attr(data-l);display:block;font:600 12px "Public Sans",sans-serif;color:var(--ink-soft);margin-bottom:2px}
+  .pnl-table .pnl-plan{width:100%}
+  .pnl-table .pnl-td-acts:empty{display:none}
+  .pnl-acts .rz-btn{flex:1 1 auto;min-height:40px}
+  .pnl-row{align-items:flex-start}
+  .pnl-tpl .pnl-badge-in{flex:1 1 140px;max-width:none}
+  .pnl-reply,.pnl-reply .rz-btn{width:100%}
+}

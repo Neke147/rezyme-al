@@ -7,5 +7,5 @@ project_id = "rezyme"
 major_version = 17
 
 [auth]
-site_url = "https://rezyme.onrender.com"
-additional_redirect_urls = ["https://rezyme.al", "https://www.rezyme.al"]
+site_url = "https://rezyme-al.pages.dev"
+additional_redirect_urls = ["https://rezyme-al.pages.dev/**", "https://rezyme.al/**", "https://www.rezyme.al/**"]

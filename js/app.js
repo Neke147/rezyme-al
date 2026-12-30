@@ -1,0 +1,70 @@
+/* Rezyme.al: connection to Supabase (accounts and saved CVs), shared by every page.
+   Needs the supabase-js script loaded before this file. */
+(function () {
+  var SUPABASE_URL = "https://bgasxzeylrardvttdtzb.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_i7nTJtYlQsYFICn-e2Dn7Q_5mSt0-_o"; // public key: safe in the browser, the database is protected by Row Level Security
+
+  var sb = null;
+  try {
+    if (window.supabase && window.supabase.createClient) {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+    }
+  } catch (e) { sb = null; }
+
+  function lang() { return (document.documentElement.lang || "sq").slice(0, 2) === "en" ? "en" : "sq"; }
+  function t(sq, en) { return lang() === "en" ? en : sq; }
+
+  /* Show or hide header buttons for signed-in and signed-out visitors. */
+  function paintHeader(user) {
+    document.querySelectorAll("[data-auth]").forEach(function (el) {
+      var want = el.getAttribute("data-auth");
+      el.hidden = want === "in" ? !user : !!user;
+    });
+  }
+
+  var userPromise = sb ? sb.auth.getSession().then(function (r) { return r.data && r.data.session ? r.data.session.user : null; }).catch(function () { return null; }) : Promise.resolve(null);
+  userPromise.then(paintHeader);
+  if (sb) sb.auth.onAuthStateChange(function (_e, session) { paintHeader(session ? session.user : null); });
+
+  /* Friendly messages for the errors people actually hit. */
+  function errorText(err) {
+    var m = String((err && (err.message || err.error_description)) || err || "");
+    if (/invalid login credentials/i.test(m)) return t("Email-i ose fjalëkalimi nuk është i saktë.", "The email or password is not correct.");
+    if (/email not confirmed/i.test(m)) return t("Konfirmo email-in tënd fillimisht. Kontrollo kutinë postare (edhe Spam).", "Please confirm your email first. Check your inbox (and Spam).");
+    if (/already registered|already been registered|user already exists/i.test(m)) return t("Ky email ka tashmë një llogari. Provo të hysh.", "This email already has an account. Try logging in.");
+    if (/password should be at least|weak password/i.test(m)) return t("Fjalëkalimi duhet të ketë të paktën 8 shkronja.", "The password must have at least 8 characters.");
+    if (/rate limit|too many/i.test(m)) return t("Shumë përpjekje. Provo sërish pas pak minutash.", "Too many tries. Please try again in a few minutes.");
+    if (/failed to fetch|network/i.test(m)) return t("Nuk u lidhëm dot. Kontrollo internetin dhe provo sërish.", "We couldn't connect. Check your internet and try again.");
+    return m || t("Diçka nuk shkoi mirë. Provo sërish.", "Something went wrong. Please try again.");
+  }
+
+  function uid() {
+    var a = new Uint8Array(6);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(36)).slice(-2); }).join("").slice(0, 10);
+  }
+
+  window.RZ = {
+    sb: sb,
+    ready: !!sb,
+    lang: lang,
+    t: t,
+    user: function () { return userPromise.then(function () { return sb ? sb.auth.getUser().then(function (r) { return r.data ? r.data.user : null; }).catch(function () { return null; }) : null; }); },
+    errorText: errorText,
+    shareId: uid,
+    siteUrl: function (path) { return location.origin + "/" + (path || ""); },
+    requireLogin: function (back) {
+      return window.RZ.user().then(function (u) {
+        if (!u) location.href = "hyr.html?pas=" + encodeURIComponent(back || (location.pathname.split("/").pop() + location.search));
+        return u;
+      });
+    },
+    signOut: function () { return sb ? sb.auth.signOut().then(function () { location.href = "index.html"; }) : Promise.resolve(); },
+    toast: function (msg, bad) {
+      var el = document.getElementById("rz-toast");
+      if (!el) { el = document.createElement("div"); el.id = "rz-toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+      el.textContent = msg; el.className = bad ? "bad on" : "on";
+      clearTimeout(el._t); el._t = setTimeout(function () { el.className = ""; }, 3200);
+    }
+  };
+})();

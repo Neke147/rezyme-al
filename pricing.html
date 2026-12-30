@@ -24,6 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=Sora:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="css/style.css" rel="stylesheet"/>
 <!-- Responsive Stylesheet -->
 <link href="css/responsive.css" rel="stylesheet"/><link href="css/rezyme.css" rel="stylesheet"/>
+<link href="css/rz-app.css" rel="stylesheet"/>
 </head>
 <body class="light-version">
 <!-- Preloader -->
@@ -58,8 +59,9 @@
 <li><a href="contact-us.html"><span data-en="Contact">Kontakt</span></a></li>
 </ul>
 <!-- Button -->
-<a class="open-popup-link btn login-btn mr-im" href="#test-popup"><span data-en="Log in">Hyr</span></a>
-<a class="open-signup-link btn login-btn" href="#signup-popup"><span data-en="Sign up">Regjistrohu</span> </a>
+<a class="btn login-btn mr-im" data-auth="out" href="hyr.html"><span data-en="Log in">Hyr</span></a>
+<a class="btn login-btn" data-auth="out" href="hyr.html#regjistrohu"><span data-en="Sign up">Regjistrohu</span></a>
+<a class="btn login-btn" data-auth="in" hidden href="llogaria.html"><span data-en="My account">Llogaria ime</span></a>
 <div aria-label="Gjuha / Language" class="rz-lang" role="group"><button aria-pressed="false" data-lang="sq" type="button">SQ</button><button aria-pressed="false" data-lang="en" type="button">EN</button></div></div>
 <!-- Nav End -->
 </div>
@@ -68,110 +70,10 @@
 </div>
 </header>
 <!-- ##### Header Area End ##### -->
-<!-- Login popup form  -->
-<div class="white-popup mfp-hide" id="test-popup">
-<div class="top-form-header">
-<h4><span data-en="Log in to your account">Hyr në llogarinë tënde</span></h4>
-<p><span data-en="Pick up your CV where you left off. Your work is saved automatically.">Vazhdo CV-në nga aty ku e le. Puna jote ruhet automatikisht.</span></p>
-</div>
-<form action="#" id="main_login_form" method="post" novalidate="">
-<div class="row">
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name0" name="name" required="" type="text"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Email">Email</span></label>
-</div>
-</div>
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name1" name="name" required="" type="password"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Password">Fjalëkalimi</span></label>
-</div>
-</div>
-<div class="col-12 col-sm-5 text-left">
-<button class="btn dream-btn" type="submit"><span data-en="Log in">Hyr</span></button>
-</div>
-<div class="col-12 col-sm-7 text-left">
-<p class="mb-0 mt-10"><span data-en="Don’t have an account?">Nuk ke llogari?</span> <a href=""><span data-en="Sign up">Regjistrohu</span></a></p>
-</div>
-</div>
-</form>
-<div class="other-accounts text-center">
-<p class="w-text"><span data-en="Or log in with">Ose hyr me</span></p>
-<div class="footer-social-info">
-<a href="#"><i aria-hidden="true" class="fa fa-facebook"></i></a>
 
 
-<a href="#"><i aria-hidden="true" class="fa fa-instagram"></i></a>
-<a href="#"><i aria-hidden="true" class="fa fa-linkedin"></i></a>
-</div>
-</div>
-</div>
-<!-- signup popup form so: -->
-<div class="white-popup mfp-hide" id="signup-popup">
-<div class="top-form-header">
-<h4><span data-en="Create your free account">Krijo llogarinë falas</span></h4>
-</div>
-<form action="#" id="main_Signup_form" method="post" novalidate="">
-<div class="row">
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name3" name="name" required="" type="text"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Name">Emri</span></label>
-</div>
-</div>
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name4" name="name" required="" type="text"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Email">Email</span></label>
-</div>
-</div>
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name5" name="name" required="" type="password"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Password">Fjalëkalimi</span></label>
-</div>
-</div>
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name6" name="name" required="" type="password"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Confirm password">Konfirmo fjalëkalimin</span></label>
-</div>
-</div>
-<div class="col-12 col-sm-5 text-left">
-<button class="btn dream-btn" type="submit"><span data-en="Sign up">Regjistrohu</span></button>
-</div>
-<div class="col-12 col-sm-7 text-left">
-<p class="mb-0 mt-10"><span data-en="Don’t have an account?">Nuk ke llogari?</span> <a href=""><span data-en="Log in">Hyr</span></a></p>
-</div>
-</div>
-</form>
-<div class="other-accounts text-center">
-<p class="w-text"><span data-en="Or sign up with">Ose regjistrohu me</span></p>
-<div class="footer-social-info">
-<a href="#"><i aria-hidden="true" class="fa fa-facebook"></i></a>
-
-
-<a href="#"><i aria-hidden="true" class="fa fa-instagram"></i></a>
-<a href="#"><i aria-hidden="true" class="fa fa-linkedin"></i></a>
-</div>
-</div>
-</div>
 <!-- ##### Welcome Area Start ##### -->
-<div class="breadcumb-area clearfix dzsparallaxer auto-init" data-options='{direction: "normal"}'>
-<div class="divimage dzsparallaxer--target" style="width: 101%; height: 130%; background-image: url(img/bg-img/bg-2.jpg)"></div>
+<div class="breadcumb-area">
 <!-- breadcumb content -->
 <div class="breadcumb-content">
 <div class="container h-100">
@@ -180,7 +82,7 @@
 <nav aria-label="breadcrumb" class="breadcumb--con text-center">
 <h2 class="w-text title wow fadeInUp" data-wow-delay="0.2s"><span data-en="Pricing">Çmimet</span></h2>
 <ol class="breadcrumb justify-content-center wow fadeInUp" data-wow-delay="0.4s">
-<li class="breadcrumb-item"><a href="#"><span data-en="Home">Kreu</span></a></li>
+<li class="breadcrumb-item"><a href="index.html"><span data-en="Home">Kreu</span></a></li>
 <li aria-current="page" class="breadcrumb-item active"><span data-en="Pricing">Çmimet</span></li>
 </ol>
 </nav>
@@ -195,10 +97,10 @@
 <div class="container">
 <div class="section-heading text-center">
 <span class="section-sub-titel"><span data-en="Plans">Paketat</span></span>
-<h2 class="d-blue bold fadeInUp" data-wow-delay="0.3s"><span data-en="Ready to start? Prices that are">Gati për të filluar? Çmime që i</span> <span class="line-text"><span data-en="easy on your budget">përballon lehtë</span><svg preserveaspectratio="none" viewbox="0 0 500 150" xmlns="http://www.w3.org/2000/svg">
+<h2 class="d-blue bold fadeInUp" data-wow-delay="0.3s"><span data-en="Ready to start? Your CV is">Gati për të filluar? CV-ja jote është</span> <span class="line-text"><span data-en="free">falas</span><svg preserveaspectratio="none" viewbox="0 0 500 150" xmlns="http://www.w3.org/2000/svg">
 <path d="M15.2,133.3L15.2,133.3c121.9-7.6,244-9.9,366.1-6.8c34.6,0.9,69.1,2.3,103.7,4" style="animation-play-state: running;"></path>
 </svg></span></h2>
-<p class="fadeInUp" data-wow-delay="0.4s"><span data-en="Start for free. Upgrade only when you need to, cancel anytime.">Fillo falas. Kalo në Pro vetëm kur të duhet, anulo kur të duash.</span></p>
+<p class="fadeInUp" data-wow-delay="0.4s"><span data-en="Rezyme.al is free at launch, for everyone. Students get extra tools with their university email.">Rezyme.al është falas në lançim, për këdo. Studentët marrin mjete shtesë me email-in e universitetit.</span></p>
 </div>
 <div class="row">
 <!-- Single Table -->
@@ -206,19 +108,19 @@
 <div class="single_price_table_content text-center">
 <div class="price_table_text">
 <h5 class="gradient-text cyan"><span data-en="Free">Falas</span></h5>
-<p><span data-en="For your first CV">Për CV-në e parë</span></p>
+<p><span data-en="For everyone">Për këdo</span></p>
 </div>
 <div class="plan-price">
 <h1>0 L</h1>
 </div>
 <div class="table_text_details">
-<p><i class="fa fa-check"></i><span data-en="1 CV">1 CV</span></p>
-<p><i class="fa fa-check"></i><span data-en="3 basic templates">3 shabllone bazë</span></p>
+<p><i class="fa fa-check"></i><span data-en="All 12 templates">Të 12 shabllonet</span></p>
+<p><i class="fa fa-check"></i><span data-en="Save your CVs in your account">CV-të ruhen në llogari</span></p>
 <p><i class="fa fa-check"></i><span data-en="PDF download">Shkarkim në PDF</span></p>
 <p><i class="fa fa-check"></i><span data-en="Albanian and English">Shqip dhe anglisht</span></p>
 </div>
 <div class="table_btn">
-<a class="btn dream-btn mt-3" href="#"><span data-en="Choose plan">Zgjidh paketën</span></a>
+<a class="btn dream-btn mt-3" href="hyr.html#regjistrohu"><span data-en="Start for free">Fillo falas</span></a>
 </div>
 </div>
 </div>
@@ -226,43 +128,42 @@
 <div class="col-lg-4 col-md-6">
 <div class="single_price_table_content text-center pro">
 <div class="price_table_text">
-<h5 class="w-text blue"><span data-en="Pro">Pro</span></h5>
-<p class="g-text"><span data-en="For an active job search">Për kërkim aktiv pune</span></p>
+<h5 class="w-text blue"><span data-en="Student">Student</span></h5>
+<p class="g-text"><span data-en="Sign up with your university email (.edu.al)">Regjistrohu me email-in e universitetit (.edu.al)</span></p>
 </div>
 <div class="plan-price">
-<h1 class="w-text">790 L</h1>
-<span class="g-text"><span data-en="/month">/muaj</span></span>
+<h1 class="w-text">0 L</h1>
+<span class="g-text"><span data-en="free while you study">falas gjatë studimeve</span></span>
 </div>
 <div class="table_text_details">
-<p><i class="fa fa-check"></i><span data-en="Unlimited CVs">CV të pakufizuara</span></p>
-<p><i class="fa fa-check"></i><span data-en="All templates">Të gjithë shabllonet</span></p>
-<p><i class="fa fa-check"></i><span data-en="PDF and PNG, no logo">PDF dhe PNG pa logo</span></p>
-<p><i class="fa fa-check"></i><span data-en="Email support">Mbështetje me email</span></p>
+<p><i class="fa fa-check"></i><span data-en="Everything in Free">Gjithçka te Falas</span></p>
+<p><i class="fa fa-check"></i><span data-en="Cover letters">Letra motivimi</span></p>
+<p><i class="fa fa-check"></i><span data-en="A link to share your CV">Lidhje për ta ndarë CV-në</span></p>
+<p><i class="fa fa-check"></i><span data-en="Activated automatically">Aktivizohet automatikisht</span></p>
 </div>
 <div class="table_btn">
-<a class="btn dream-btn white mt-3" href="#"><span data-en="Choose plan">Zgjidh paketën</span></a>
+<a class="btn dream-btn white mt-3" href="hyr.html#regjistrohu"><span data-en="Sign up as a student">Regjistrohu si student</span></a>
 </div>
 </div>
 </div>
 <!-- Single Table -->
 <div class="col-lg-4 col-md-6">
-<div class="single_price_table_content text-center">
+<div class="single_price_table_content text-center rz-soon">
 <div class="price_table_text">
-<h5 class="gradient-text cyan"><span data-en="Business">Biznes</span></h5>
-<p><span data-en="For agencies and schools">Për agjenci dhe shkolla</span></p>
+<h5 class="gradient-text cyan"><span data-en="Pro and Business">Pro dhe Biznes</span></h5>
+<p><span data-en="For job seekers, agencies and schools">Për punëkërkues, agjenci dhe shkolla</span></p>
 </div>
 <div class="plan-price">
-<h1>2.490 L</h1>
-<span><span data-en="/month">/muaj</span></span>
+<h1 class="rz-soon-title"><span data-en="Coming soon">Së shpejti</span></h1>
 </div>
 <div class="table_text_details">
-<p><i class="fa fa-check"></i><span data-en="Up to 25 users">Deri në 25 përdorues</span></p>
-<p><i class="fa fa-check"></i><span data-en="Admin dashboard">Panel menaxhimi</span></p>
-<p><i class="fa fa-check"></i><span data-en="Your logo on templates">Logoja juaj në shabllone</span></p>
-<p><i class="fa fa-check"></i><span data-en="Priority support">Mbështetje me prioritet</span></p>
+<p><i class="fa fa-clock-o"></i><span data-en="More designs and colours">Më shumë dizajne dhe ngjyra</span></p>
+<p><i class="fa fa-clock-o"></i><span data-en="AI check of your CV">Kontroll i CV-së me AI</span></p>
+<p><i class="fa fa-clock-o"></i><span data-en="Team accounts for schools">Llogari ekipi për shkolla</span></p>
+<p><i class="fa fa-clock-o"></i><span data-en="Your logo on templates">Logoja juaj në shabllone</span></p>
 </div>
 <div class="table_btn">
-<a class="btn dream-btn mt-3" href="#"><span data-en="Choose plan">Zgjidh paketën</span></a>
+<a class="btn dream-btn mt-3" href="contact-us.html"><span data-en="Tell me when it’s ready">Më njofto kur të jetë gati</span></a>
 </div>
 </div>
 </div>
@@ -347,13 +248,7 @@
 <p><span data-en="Rezyme.al helps you build a professional CV in Albanian and English in minutes. Your first step to the job.">Rezyme.al të ndihmon të krijosh një CV profesionale në shqip dhe anglisht, në pak minuta. Hapi i parë drejt punës.</span></p>
 </div>
 <!-- Social Icon -->
-<div class="footer-social-info fadeInUp" data-wow-delay="0.4s">
-<a href="#"><i aria-hidden="true" class="fa fa-facebook"></i></a>
-
-
-<a href="#"><i aria-hidden="true" class="fa fa-instagram"></i></a>
-<a href="#"><i aria-hidden="true" class="fa fa-linkedin"></i></a>
-</div><p class="rz-copy">© 2026 Rezyme.al. <span data-en="All rights reserved.">Të gjitha të drejtat e rezervuara.</span></p>
+<p class="rz-copy">© 2026 Rezyme.al. <span data-en="All rights reserved.">Të gjitha të drejtat e rezervuara.</span></p>
 </div>
 </div>
 <div class="col-12 col-lg-3 col-md-6">
@@ -361,11 +256,9 @@
 <!-- Content Info -->
 <div class="contact_info mt-x text-center fadeInUp" data-wow-delay="0.3s">
 <h5><span data-en="Legal">Ligjore</span></h5>
-<a href="#"><p><span data-en="Terms of use">Kushtet e përdorimit</span></p></a>
-<a href="#"><p><span data-en="Privacy policy">Politika e privatësisë</span></p></a>
-<a href="#"><p><span data-en="Cookie policy">Politika e cookies</span></p></a>
-<a href="#"><p><span data-en="Payment terms">Kushtet e pagesës</span></p></a>
-<a href="#"><p><span data-en="FAQ">Pyetje të shpeshta</span></p></a>
+<a href="kushtet.html"><p><span data-en="Terms of use">Kushtet e përdorimit</span></p></a>
+<a href="privatesia.html"><p><span data-en="Privacy policy">Politika e privatësisë</span></p></a>
+<a href="privatesia.html#cookies"><p><span data-en="Cookie policy">Politika e cookies</span></p></a>
 </div>
 </div>
 </div>
@@ -412,5 +305,7 @@
 <script src="js/dzsparallaxer.js"></script>
 <!-- Active js -->
 <script src="js/script.js"></script>
-<script src="js/i18n.js"></script></body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script></body>
 </html>

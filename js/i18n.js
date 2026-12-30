@@ -30,7 +30,9 @@
     if (!b) return;
     e.preventDefault();
     var l = b.getAttribute('data-lang'); save(l); apply(l);
+    try { document.dispatchEvent(new CustomEvent('rz:lang', { detail: l })); } catch (err) {}
   });
   function init() { apply(get()); }
+  window.rzLang = { get: get, refresh: function () { apply(get()); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

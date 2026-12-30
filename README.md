@@ -1,6 +1,6 @@
 # Rezyme.al
 
-Static website for rezyme.al, hosted on Render as a Static Site (publish directory: root).
+Static website for rezyme.al. Hosted on Cloudflare Pages (deploys from `main`; no build command, output directory = repository root). Accounts and saved CVs use Supabase (see below).
 
 ## Database (Supabase)
 
@@ -14,3 +14,10 @@ What the first migration sets up:
 - `cvs` and `cover_letters`: each person's saved CVs and letters. A CV can be shared by link when `is_public` is on.
 - `cv-photos`: a private storage bucket, one folder per person.
 - Row Level Security on every table, so people only see and change their own data.
+
+## Website pages
+
+- `editor.html`: the CV editor (12 templates, live preview, autosave, PDF via the browser's "Save as PDF") and the cover letter editor (`?letra=e-re`).
+- `hyr.html`: log in, sign up, forgotten password. `llogaria.html`: the person's CVs, letters and details. `cv.html?s=…`: a CV shared by link.
+- `templates.html`: all 12 templates. `privatesia.html`, `kushtet.html`: privacy policy and terms.
+- Shared code: `js/app.js` (Supabase connection), `js/cv-templates.js` + `css/cv-templates.css` (the 12 CV designs), `css/rz-app.css`.

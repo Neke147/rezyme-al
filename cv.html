@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8"/>
+<meta name="robots" content="noindex"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>CV · Rezyme.al</title>
+<link href="img/brand/rezyme-mark.svg" rel="icon" type="image/svg+xml"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=Sora:wght@600;700;800&amp;family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="css/cv-templates.css" rel="stylesheet"/>
+<link href="css/rz-app.css" rel="stylesheet"/>
+<style>
+body{margin:0;background:var(--paper);font-family:"Public Sans",system-ui,sans-serif;color:var(--ink)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.bar img{height:28px;display:block}
+.bar .sp{flex:1}
+.wrap{padding:24px 14px 60px;display:flex;justify-content:center}
+.pg{background:#fff;box-shadow:0 10px 34px rgba(28,32,51,.12)}
+.pg .cv{transform-origin:0 0}
+.msg{max-width:520px;margin:80px auto;text-align:center}
+@media print{@page{size:A4;margin:0}.bar{display:none}.wrap{padding:0}.pg{box-shadow:none;width:auto!important;height:auto!important}.pg .cv{transform:none!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="bar"><a href="index.html" aria-label="Rezyme.al"><img alt="Rezyme.al" src="img/brand/rezyme-lockup.svg"/></a><span class="sp"></span><button class="rz-btn ghost sm" id="pdf" type="button">Shkarko PDF</button><a class="rz-btn sm" href="editor.html">Krijo CV-në tënde falas</a></div>
+<div class="wrap"><div class="pg" id="pg"><p class="msg">Duke u ngarkuar…</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="js/app.js"></script>
+<script src="js/cv-templates.js"></script>
+<script>
+(function () {
+  var pg = document.getElementById("pg"), slug = new URLSearchParams(location.search).get("s");
+  function fit() { var cv = pg.firstElementChild; if (!cv || !cv.classList.contains("cv")) return; var s = Math.min(1, (window.innerWidth - 28) / 794); cv.style.transform = "scale(" + s + ")"; pg.style.width = 794 * s + "px"; pg.style.height = cv.offsetHeight * s + "px"; }
+  function fail(t) { pg.innerHTML = '<p class="msg"></p>'; pg.firstChild.textContent = t; pg.style.boxShadow = "none"; pg.style.background = "none"; }
+  if (!slug || !/^[a-z0-9]{6,20}$/.test(slug) || !RZ.sb) return fail("Kjo lidhje nuk është e vlefshme. / This link is not valid.");
+  RZ.sb.from("cvs").select("title,template_id,accent,language,data").eq("share_slug", slug).eq("is_public", true).maybeSingle().then(function (r) {
+    if (!r.data) return fail("Kjo CV nuk ndahet më ose lidhja është gabim. / This CV is no longer shared or the link is wrong.");
+    var c = r.data, name = (c.data && c.data.name) || c.title;
+    document.title = name + " · CV · Rezyme.al";
+    document.documentElement.lang = c.language || "sq";
+    if (c.language === "en") { document.getElementById("pdf").textContent = "Download PDF"; document.querySelector(".bar .rz-btn:not(.ghost)").textContent = "Make your own CV for free"; }
+    pg.innerHTML = RZT.render(c.template_id, c.data, c.language, c.accent);
+    fit();
+  });
+  window.addEventListener("resize", fit);
+  document.getElementById("pdf").addEventListener("click", function () { window.print(); });
+})();
+</script>
+</body>
+</html>

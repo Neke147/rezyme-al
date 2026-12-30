@@ -1,0 +1,93 @@
+/* Rezyme.al CV editor */
+body.rz-editor-page{background:var(--paper)}
+.rz-ed{padding-top:96px;font-family:"Public Sans",system-ui,sans-serif;color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rz-ed-bar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:10px 20px}
+.rz-ed-title{display:flex;align-items:center;gap:12px;flex:1 1 280px;min-width:0}
+.rz-ed-title .rz-in{max-width:320px;font:600 16px Sora,sans-serif;border-color:transparent;background:var(--paper)}
+.rz-ed-title .rz-in:hover,.rz-ed-title .rz-in:focus{border-color:var(--line-strong);background:#fff}
+.rz-ed-status{font-size:13px;color:var(--ink-soft);white-space:nowrap}
+.rz-ed-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.rz-swatches{display:flex;gap:6px}
+.rz-swatches button{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line-strong);cursor:pointer;padding:0}
+.rz-swatches button[aria-checked=true]{box-shadow:0 0 0 2px var(--ink)}
+.rz-seg{display:flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.rz-seg button{border:0;background:#fff;min-height:36px;padding:0 12px;font:600 14px "Public Sans",sans-serif;color:var(--ink-soft);cursor:pointer}
+.rz-seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rz-ed-tabs{display:none}
+.rz-ed-main{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);flex:1;min-height:0}
+.rz-ed-form{border-right:1px solid var(--line);background:#fff;padding:18px 20px 80px;overflow:auto;height:calc(100vh - 96px - 57px);position:sticky;top:57px}
+.rz-ed-view{padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0}
+.rz-ed-page{position:relative;background:#fff;box-shadow:0 10px 34px rgba(28,32,51,.12);transform-origin:top left}
+.rz-ed-page .rz-break{position:absolute;left:0;right:0;border-top:2px dashed var(--red);pointer-events:none}
+.rz-ed-page .rz-break span{position:absolute;right:6px;top:-22px;background:var(--red);color:#fff;font:600 11px "Public Sans",sans-serif;padding:2px 8px;border-radius:6px}
+.rz-ed-note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--ink-soft);max-width:794px;width:100%}
+.rz-ed-note.warn{background:var(--red-tint);border-color:var(--red-tint);color:var(--ink)}
+
+/* form sections */
+.rz-sec{border:1px solid var(--line);border-radius:14px;margin-bottom:12px;background:#fff}
+.rz-sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:14px 16px;font:600 16px Sora,sans-serif;color:var(--ink);min-height:52px}
+.rz-sec>summary::-webkit-details-marker{display:none}
+.rz-sec>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);transform:rotate(45deg);transition:.15s}
+.rz-sec[open]>summary::after{transform:rotate(-135deg)}
+.rz-sec>summary small{font:400 13px "Public Sans",sans-serif;color:var(--ink-soft)}
+.rz-sec .in{padding:0 16px 16px}
+.rz-grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.rz-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--paper)}
+.rz-item-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rz-item-head b{flex:1;font:600 14px "Public Sans",sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rz-icon{width:36px;height:36px;border-radius:8px;border:1px solid var(--line-strong);background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.rz-icon:hover{background:var(--paper)}
+.rz-add{width:100%;min-height:44px;border:1px dashed var(--line-strong);border-radius:10px;background:#fff;color:var(--ink);font:600 14px "Public Sans",sans-serif;cursor:pointer}
+.rz-add:hover{border-color:var(--red);color:var(--red-deep)}
+.rz-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rz-row .rz-in{flex:1}
+.rz-row select.rz-in{flex:0 0 120px}
+.rz-row input[type=range]{flex:0 0 110px;accent-color:var(--red)}
+.rz-check{display:flex;gap:8px;align-items:center;font-size:14px;margin:-4px 0 10px}
+.rz-photo{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.rz-photo .pv{width:64px;height:64px;border-radius:50%;background:var(--paper);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;color:var(--ink-soft);font-size:12px;flex:none}
+.rz-photo .pv img{width:100%;height:100%;object-fit:cover}
+
+/* template picker */
+.rz-tpl-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.rz-tpl-pick button{border:2px solid var(--line);border-radius:12px;background:#fff;padding:0;cursor:pointer;overflow:hidden;text-align:left}
+.rz-tpl-pick button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px var(--red-tint)}
+.rz-tpl-pick .box{aspect-ratio:210/297;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.rz-tpl-pick .box .cv{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.rz-tpl-pick span.n{display:block;padding:8px 10px;font:600 14px Sora,sans-serif;color:var(--ink)}
+
+/* cover letter preview */
+.rz-letter{width:794px;min-height:1123px;background:#fff;padding:80px 84px;box-sizing:border-box;font:13.5px/1.65 "Public Sans",sans-serif;color:#1C2033;--acc:#D0262E}
+.rz-letter .lh{border-bottom:3px solid var(--acc);padding-bottom:16px;margin-bottom:34px}
+.rz-letter .lh h1{font:700 28px Sora,sans-serif;margin:0}
+.rz-letter .lh p{margin:4px 0 0;color:#4C5268;font-size:12.5px}
+.rz-letter .to{margin-bottom:26px;color:#4C5268}
+.rz-letter .to b{color:#1C2033}
+.rz-letter .bd p{margin:0 0 14px;white-space:pre-line}
+
+/* phones and small tablets: one pane at a time */
+@media (max-width: 900px){
+  .rz-ed{padding-top:76px}
+  .rz-ed-bar{position:static}
+  .rz-ed-tabs{display:flex;position:sticky;top:0;z-index:21;background:#fff;border-bottom:1px solid var(--line)}
+  .rz-ed-tabs button{flex:1;min-height:48px;border:0;background:#fff;font:600 15px "Public Sans",sans-serif;color:var(--ink-soft);border-bottom:3px solid transparent}
+  .rz-ed-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+  .rz-ed-main{grid-template-columns:1fr}
+  .rz-ed-form{height:auto;position:static;border-right:0}
+  .rz-ed-main[data-pane=form] .rz-ed-view,.rz-ed-main[data-pane=view] .rz-ed-form{display:none}
+  .rz-ed-view{padding:14px}
+  .rz-grid2{grid-template-columns:1fr}
+}
+
+/* printing = the PDF: only the CV, at true A4 size */
+#rz-print{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body>*:not(#rz-print){display:none!important}
+  #rz-print{display:block!important}
+  #rz-print,#rz-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #rz-print .cv,#rz-print .rz-letter{box-shadow:none;margin:0}
+  #rz-print .cv{min-height:0}
+}

@@ -24,6 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=Sora:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="css/style.css" rel="stylesheet"/>
 <!-- Responsive Stylesheet -->
 <link href="css/responsive.css" rel="stylesheet"/><link href="css/rezyme.css" rel="stylesheet"/>
+<link href="css/rz-app.css" rel="stylesheet"/>
 </head>
 <body class="light-version">
 <!-- Preloader -->
@@ -58,8 +59,9 @@
 <li><a href="contact-us.html"><span data-en="Contact">Kontakt</span></a></li>
 </ul>
 <!-- Button -->
-<a class="open-popup-link btn login-btn mr-im" href="#test-popup"><span data-en="Log in">Hyr</span></a>
-<a class="open-signup-link btn login-btn" href="#signup-popup"><span data-en="Sign up">Regjistrohu</span> </a>
+<a class="btn login-btn mr-im" data-auth="out" href="hyr.html"><span data-en="Log in">Hyr</span></a>
+<a class="btn login-btn" data-auth="out" href="hyr.html#regjistrohu"><span data-en="Sign up">Regjistrohu</span></a>
+<a class="btn login-btn" data-auth="in" hidden href="llogaria.html"><span data-en="My account">Llogaria ime</span></a>
 <div aria-label="Gjuha / Language" class="rz-lang" role="group"><button aria-pressed="false" data-lang="sq" type="button">SQ</button><button aria-pressed="false" data-lang="en" type="button">EN</button></div></div>
 <!-- Nav End -->
 </div>
@@ -68,107 +70,8 @@
 </div>
 </header>
 <!-- ##### Header Area End ##### -->
-<!-- Login popup form  -->
-<div class="white-popup mfp-hide" id="test-popup">
-<div class="top-form-header">
-<h4><span data-en="Log in to your account">Hyr në llogarinë tënde</span></h4>
-<p><span data-en="Pick up your CV where you left off. Your work is saved automatically.">Vazhdo CV-në nga aty ku e le. Puna jote ruhet automatikisht.</span></p>
-</div>
-<form action="#" id="main_login_form" method="post" novalidate="">
-<div class="row">
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name0" name="name" required="" type="text"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Email">Email</span></label>
-</div>
-</div>
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name1" name="name" required="" type="password"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Password">Fjalëkalimi</span></label>
-</div>
-</div>
-<div class="col-12 col-sm-5 text-left">
-<button class="btn dream-btn" type="submit"><span data-en="Log in">Hyr</span></button>
-</div>
-<div class="col-12 col-sm-7 text-left">
-<p class="mb-0 mt-10"><span data-en="Don’t have an account?">Nuk ke llogari?</span> <a href=""><span data-en="Sign up">Regjistrohu</span></a></p>
-</div>
-</div>
-</form>
-<div class="other-accounts text-center">
-<p class="w-text"><span data-en="Or log in with">Ose hyr me</span></p>
-<div class="footer-social-info">
-<a href="#"><i aria-hidden="true" class="fa fa-facebook"></i></a>
 
 
-<a href="#"><i aria-hidden="true" class="fa fa-instagram"></i></a>
-<a href="#"><i aria-hidden="true" class="fa fa-linkedin"></i></a>
-</div>
-</div>
-</div>
-<!-- signup popup form so: -->
-<div class="white-popup mfp-hide" id="signup-popup">
-<div class="top-form-header">
-<h4><span data-en="Create your free account">Krijo llogarinë falas</span></h4>
-</div>
-<form action="#" id="main_Signup_form" method="post" novalidate="">
-<div class="row">
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name3" name="name" required="" type="text"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Name">Emri</span></label>
-</div>
-</div>
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name4" name="name" required="" type="text"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Email">Email</span></label>
-</div>
-</div>
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name5" name="name" required="" type="password"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Password">Fjalëkalimi</span></label>
-</div>
-</div>
-<div class="col-12 col-md-12">
-<div class="group">
-<input id="name6" name="name" required="" type="password"/>
-<span class="highlight"></span>
-<span class="bar"></span>
-<label><span data-en="Confirm password">Konfirmo fjalëkalimin</span></label>
-</div>
-</div>
-<div class="col-12 col-sm-5 text-left">
-<button class="btn dream-btn" type="submit"><span data-en="Sign up">Regjistrohu</span></button>
-</div>
-<div class="col-12 col-sm-7 text-left">
-<p class="mb-0 mt-10"><span data-en="Don’t have an account?">Nuk ke llogari?</span> <a href=""><span data-en="Log in">Hyr</span></a></p>
-</div>
-</div>
-</form>
-<div class="other-accounts text-center">
-<p class="w-text"><span data-en="Or sign up with">Ose regjistrohu me</span></p>
-<div class="footer-social-info">
-<a href="#"><i aria-hidden="true" class="fa fa-facebook"></i></a>
-
-
-<a href="#"><i aria-hidden="true" class="fa fa-instagram"></i></a>
-<a href="#"><i aria-hidden="true" class="fa fa-linkedin"></i></a>
-</div>
-</div>
-</div>
 <!-- ##### Welcome Area Start ##### -->
 <div class="breadcumb-area">
 <!-- breadcumb content -->
@@ -179,7 +82,7 @@
 <nav aria-label="breadcrumb" class="breadcumb--con text-center">
 <h2 class="w-text title wow fadeInUp" data-wow-delay="0.2s"><span data-en="About us">Rreth nesh</span></h2>
 <ol class="breadcrumb justify-content-center wow fadeInUp" data-wow-delay="0.4s">
-<li class="breadcrumb-item"><a href="#"><span data-en="Home">Kreu</span></a></li>
+<li class="breadcrumb-item"><a href="index.html"><span data-en="Home">Kreu</span></a></li>
 <li aria-current="page" class="breadcrumb-item active"><span data-en="About us">Rreth nesh</span></li>
 </ol>
 </nav>
@@ -353,13 +256,7 @@
 <p><span data-en="Rezyme.al helps you build a professional CV in Albanian and English in minutes. Your first step to the job.">Rezyme.al të ndihmon të krijosh një CV profesionale në shqip dhe anglisht, në pak minuta. Hapi i parë drejt punës.</span></p>
 </div>
 <!-- Social Icon -->
-<div class="footer-social-info fadeInUp" data-wow-delay="0.4s">
-<a href="#"><i aria-hidden="true" class="fa fa-facebook"></i></a>
-
-
-<a href="#"><i aria-hidden="true" class="fa fa-instagram"></i></a>
-<a href="#"><i aria-hidden="true" class="fa fa-linkedin"></i></a>
-</div><p class="rz-copy">© 2026 Rezyme.al. <span data-en="All rights reserved.">Të gjitha të drejtat e rezervuara.</span></p>
+<p class="rz-copy">© 2026 Rezyme.al. <span data-en="All rights reserved.">Të gjitha të drejtat e rezervuara.</span></p>
 </div>
 </div>
 <div class="col-12 col-lg-3 col-md-6">
@@ -367,11 +264,9 @@
 <!-- Content Info -->
 <div class="contact_info mt-x text-center fadeInUp" data-wow-delay="0.3s">
 <h5><span data-en="Legal">Ligjore</span></h5>
-<a href="#"><p><span data-en="Terms of use">Kushtet e përdorimit</span></p></a>
-<a href="#"><p><span data-en="Privacy policy">Politika e privatësisë</span></p></a>
-<a href="#"><p><span data-en="Cookie policy">Politika e cookies</span></p></a>
-<a href="#"><p><span data-en="Payment terms">Kushtet e pagesës</span></p></a>
-<a href="#"><p><span data-en="FAQ">Pyetje të shpeshta</span></p></a>
+<a href="kushtet.html"><p><span data-en="Terms of use">Kushtet e përdorimit</span></p></a>
+<a href="privatesia.html"><p><span data-en="Privacy policy">Politika e privatësisë</span></p></a>
+<a href="privatesia.html#cookies"><p><span data-en="Cookie policy">Politika e cookies</span></p></a>
 </div>
 </div>
 </div>
@@ -418,5 +313,7 @@
 <script src="js/dzsparallaxer.js"></script>
 <!-- Active js -->
 <script src="js/script.js"></script>
-<script src="js/i18n.js"></script></body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script></body>
 </html>

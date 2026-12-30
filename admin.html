@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+
+<html lang="sq">
+<head>
+<meta charset="utf-8"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta content="Krijo një CV profesionale në shqip dhe anglisht në pak minuta. Shabllone moderne, shkarkim në PDF. Hapi i parë drejt punës." name="description"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport"/>
+<!-- Title -->
+<title data-en="Admin dashboard · Rezyme.al">Paneli i administrimit · Rezyme.al</title>
+<!-- Favicon -->
+
+<!-- Core Stylesheet -->
+
+<link href="img/core-img/favicon.ico" rel="icon" sizes="any"/>
+<link href="img/brand/rezyme-mark.svg" rel="icon" type="image/svg+xml"/>
+<link href="img/brand/apple-touch-icon.png" rel="apple-touch-icon"/>
+<meta content="#1C2033" name="theme-color"/>
+<meta content="Rezyme.al" property="og:title"/>
+<meta content="Hapi i parë drejt punës. Your first step to the job." property="og:description"/>
+<meta content="img/brand/social-share.png" property="og:image"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;family=Sora:wght@600;700&amp;display=swap" rel="stylesheet"/><link href="css/style.css" rel="stylesheet"/>
+<!-- Responsive Stylesheet -->
+<link href="css/responsive.css" rel="stylesheet"/><link href="css/rezyme.css" rel="stylesheet"/>
+<link href="css/rz-app.css" rel="stylesheet"/>
+<link href="css/rz-app.css" rel="stylesheet"/>
+</head>
+<body class="light-version">
+<!-- Preloader -->
+<div id="preloader">
+<div class="preload-content"><div class="rz-preload-logo"><img alt="Rezyme.al" src="img/brand/rezyme-lockup-animated.svg"/></div></div>
+</div>
+<!-- ##### Header Area Start ##### -->
+<header class="header-area fadeInDown" data-wow-delay="0.2s">
+<div class="classy-nav-container dark breakpoint-off">
+<div class="container">
+<!-- Classy Menu -->
+<nav class="classy-navbar light justify-content-between" id="dreamNav">
+<!-- Logo -->
+<a aria-label="Rezyme.al" class="nav-brand light" href="index.html"><img alt="Rezyme.al" class="rz-logo rz-logo-dark" height="40" src="img/brand/rezyme-lockup.svg" width="210"/><img alt="" aria-hidden="true" class="rz-logo rz-logo-light" height="40" src="img/brand/rezyme-lockup-white.svg" width="210"/></a>
+<!-- Navbar Toggler -->
+<div class="classy-navbar-toggler demo">
+<span class="navbarToggler"><span></span><span></span><span></span></span>
+</div>
+<!-- Menu -->
+<div class="classy-menu">
+<!-- close btn -->
+<div class="classycloseIcon">
+<div class="cross-wrap"><span class="top"></span><span class="bottom"></span></div>
+</div>
+<!-- Nav Start -->
+<div class="classynav">
+<ul id="nav">
+<li><a href="index.html"><span data-en="Home">Kreu</span></a></li>
+<li><a href="about-us.html"><span data-en="About us">Rreth nesh</span></a></li>
+<li><a href="pricing.html"><span data-en="Pricing">Çmimet</span></a></li>
+<li><a href="templates.html"><span data-en="Templates">Shabllonet</span></a></li>
+<li><a href="contact-us.html"><span data-en="Contact">Kontakt</span></a></li>
+</ul>
+<!-- Button -->
+<a class="btn login-btn mr-im" data-auth="out" href="hyr.html"><span data-en="Log in">Hyr</span></a>
+<a class="btn login-btn" data-auth="out" href="hyr.html#regjistrohu"><span data-en="Sign up">Regjistrohu</span></a>
+<a class="btn login-btn" data-auth="in" hidden href="llogaria.html"><span data-en="My account">Llogaria ime</span></a>
+<div aria-label="Gjuha / Language" class="rz-lang" role="group"><button aria-pressed="false" data-lang="sq" type="button">SQ</button><button aria-pressed="false" data-lang="en" type="button">EN</button></div></div>
+<!-- Nav End -->
+</div>
+</nav>
+</div>
+</div>
+</header>
+<!-- ##### Header Area End ##### -->
+<main class="rz-page rz-admin">
+<div class="rz-wrap">
+<div class="rz-acc-top">
+<div>
+<h1><span data-en="Admin dashboard">Paneli i administrimit</span></h1>
+<p id="ad-when"></p>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button class="rz-btn ghost" id="ad-refresh" type="button"><span data-en="Refresh">Rifresko</span></button>
+</div>
+</div>
+
+<div class="rz-msg bad" hidden id="ad-denied"></div>
+
+<div id="ad-app" hidden>
+<div class="rz-tabs ad-tabs" role="tablist">
+<button aria-selected="true" data-tab="overview" role="tab" type="button"><span data-en="Overview">Përmbledhje</span></button>
+<button aria-selected="false" data-tab="users" role="tab" type="button"><span data-en="Accounts">Llogaritë</span></button>
+<button aria-selected="false" data-tab="messages" role="tab" type="button"><span data-en="Messages">Mesazhet</span> <span class="rz-badge" hidden id="ad-msg-count"></span></button>
+</div>
+
+<section data-panel="overview">
+<div class="ad-kpis" id="ad-kpis"></div>
+<div class="ad-grid">
+<div class="rz-card"><h2><span data-en="Sign-ups, last 30 days">Regjistrimet, 30 ditët e fundit</span></h2><div class="ad-days" id="ad-days"></div><div class="ad-days-axis" id="ad-days-axis"></div></div>
+<div class="rz-card"><h2><span data-en="Templates used">Shabllonet e përdorura</span></h2><div class="ad-bars" id="ad-templates"></div></div>
+<div class="rz-card"><h2><span data-en="Universities (by email)">Universitetet (sipas email-it)</span></h2><div class="ad-bars" id="ad-unis"></div></div>
+<div class="rz-card"><h2><span data-en="CV language">Gjuha e CV-ve</span></h2><div class="ad-bars" id="ad-langs"></div></div>
+</div>
+</section>
+
+<section data-panel="users" hidden>
+<div class="rz-card">
+<div class="ad-tools"><label class="sr-only" for="ad-search"><span data-en="Search accounts">Kërko llogari</span></label><input class="rz-in" id="ad-search" placeholder="Kërko me emër, email ose universitet" data-en-ph="Search by name, email or university" type="search"/><span class="rz-help" id="ad-user-count"></span></div>
+<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th><span data-en="Name">Emri</span></th><th>Email</th><th><span data-en="Plan">Paketa</span></th><th><span data-en="CVs">CV</span></th><th><span data-en="Letters">Letra</span></th><th><span data-en="Joined">Regjistruar</span></th><th><span data-en="Last login">Hyrja e fundit</span></th><th></th></tr></thead><tbody id="ad-users"></tbody></table></div>
+<p class="rz-help" style="margin-top:12px"><span data-en="CV contents stay private: this list shows only account details and counts.">Përmbajtja e CV-ve mbetet private: kjo listë tregon vetëm të dhënat e llogarisë dhe numrat.</span></p>
+</div>
+</section>
+
+<section data-panel="messages" hidden>
+<div class="ad-tools" style="margin-bottom:14px"><label class="rz-check" style="margin:0"><input id="ad-show-done" type="checkbox"/> <span data-en="Show handled messages">Shfaq edhe mesazhet e trajtuara</span></label></div>
+<div id="ad-messages"></div>
+</section>
+</div>
+</div>
+</main>
+
+<!-- ########## All JS ########## -->
+<!-- jQuery js -->
+<script src="js/jquery.min.js"></script>
+<!-- Popper js -->
+<script src="js/popper.min.js"></script>
+<!-- Bootstrap js -->
+<script src="js/bootstrap.min.js"></script>
+<!-- All Plugins js -->
+<script src="js/plugins.js"></script>
+<!-- Parallax js -->
+<script src="js/dzsparallaxer.js"></script>
+<!-- Active js -->
+<script src="js/script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin-page.js"></script></body>
+</html>

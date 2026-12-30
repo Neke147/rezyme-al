@@ -21,3 +21,13 @@ What the first migration sets up:
 - `hyr.html`: log in, sign up, forgotten password. `llogaria.html`: the person's CVs, letters and details. `cv.html?s=…`: a CV shared by link.
 - `templates.html`: all 12 templates. `privatesia.html`, `kushtet.html`: privacy policy and terms.
 - Shared code: `js/app.js` (Supabase connection), `js/cv-templates.js` + `css/cv-templates.css` (the 12 CV designs), `css/rz-app.css`.
+
+## Admin dashboard
+
+`admin.html` (not linked from the site). Shows account numbers, sign-ups, template use, the account list (with plan changes) and contact messages. CV contents are never shown.
+
+Admins are listed by email in the `admins` table, which is filled in the Supabase SQL editor, not in this repository:
+
+```sql
+insert into public.admins (email) values ('your@email.com');
+```

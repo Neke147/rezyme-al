@@ -44,7 +44,7 @@
     list.innerHTML = '<a class="rz-new" href="editor.html?ri=1"><span class="plus" aria-hidden="true">+</span>' + T("Krijo një CV të re", "Create a new CV") + "</a>" +
       cvs.map(function (c) {
         var t = RZT.list.filter(function (x) { return x.id === c.template_id; })[0];
-        var share = c.is_public && c.share_slug ? R.siteUrl("cv.html?s=" + c.share_slug) : "";
+        var share = c.is_public && c.share_slug ? R.siteUrl("cv?s=" + c.share_slug) : "";
         return '<article class="rz-cvcard" data-id="' + c.id + '"><a class="thumb" href="editor.html?id=' + c.id + '" aria-label="' + esc(T("Ndrysho ", "Edit ") + c.title) + '">' + RZT.render(c.template_id, c.data, c.language, c.accent) + "</a>" +
           '<div class="meta"><b>' + esc(c.title) + "</b><small>" + esc((t ? t[l] : c.template_id) + " · " + T("ndryshuar ", "edited ") + when(c.updated_at)) + "</small>" +
           '<div class="row-a"><a class="rz-btn sm" href="editor.html?id=' + c.id + '">' + T("Ndrysho", "Edit") + "</a>" +

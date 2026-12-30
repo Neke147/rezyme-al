@@ -77,43 +77,43 @@
 <div class="rz-acc-top">
 <div>
 <h1><span data-en="Admin dashboard">Paneli i administrimit</span></h1>
-<p id="ad-when"></p>
+<p id="pnl-when"></p>
 </div>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
-<button class="rz-btn ghost" id="ad-refresh" type="button"><span data-en="Refresh">Rifresko</span></button>
+<button class="rz-btn ghost" id="pnl-refresh" type="button"><span data-en="Refresh">Rifresko</span></button>
 </div>
 </div>
 
-<div class="rz-msg bad" hidden id="ad-denied"></div>
+<div class="rz-msg bad" hidden id="pnl-denied"></div>
 
-<div id="ad-app" hidden>
-<div class="rz-tabs ad-tabs" role="tablist">
+<div id="pnl-app" hidden>
+<div class="rz-tabs pnl-tabs" role="tablist">
 <button aria-selected="true" data-tab="overview" role="tab" type="button"><span data-en="Overview">Përmbledhje</span></button>
 <button aria-selected="false" data-tab="users" role="tab" type="button"><span data-en="Accounts">Llogaritë</span></button>
-<button aria-selected="false" data-tab="messages" role="tab" type="button"><span data-en="Messages">Mesazhet</span> <span class="rz-badge" hidden id="ad-msg-count"></span></button>
+<button aria-selected="false" data-tab="messages" role="tab" type="button"><span data-en="Messages">Mesazhet</span> <span class="rz-badge" hidden id="pnl-msg-count"></span></button>
 </div>
 
 <section data-panel="overview">
-<div class="ad-kpis" id="ad-kpis"></div>
-<div class="ad-grid">
-<div class="rz-card"><h2><span data-en="Sign-ups, last 30 days">Regjistrimet, 30 ditët e fundit</span></h2><div class="ad-days" id="ad-days"></div><div class="ad-days-axis" id="ad-days-axis"></div></div>
-<div class="rz-card"><h2><span data-en="Templates used">Shabllonet e përdorura</span></h2><div class="ad-bars" id="ad-templates"></div></div>
-<div class="rz-card"><h2><span data-en="Universities (by email)">Universitetet (sipas email-it)</span></h2><div class="ad-bars" id="ad-unis"></div></div>
-<div class="rz-card"><h2><span data-en="CV language">Gjuha e CV-ve</span></h2><div class="ad-bars" id="ad-langs"></div></div>
+<div class="pnl-kpis" id="pnl-kpis"></div>
+<div class="pnl-grid">
+<div class="rz-card"><h2><span data-en="Sign-ups, last 30 days">Regjistrimet, 30 ditët e fundit</span></h2><div class="pnl-days" id="pnl-days"></div><div class="pnl-days-axis" id="pnl-days-axis"></div></div>
+<div class="rz-card"><h2><span data-en="Templates used">Shabllonet e përdorura</span></h2><div class="pnl-bars" id="pnl-templates"></div></div>
+<div class="rz-card"><h2><span data-en="Universities (by email)">Universitetet (sipas email-it)</span></h2><div class="pnl-bars" id="pnl-unis"></div></div>
+<div class="rz-card"><h2><span data-en="CV language">Gjuha e CV-ve</span></h2><div class="pnl-bars" id="pnl-langs"></div></div>
 </div>
 </section>
 
 <section data-panel="users" hidden>
 <div class="rz-card">
-<div class="ad-tools"><label class="sr-only" for="ad-search"><span data-en="Search accounts">Kërko llogari</span></label><input class="rz-in" id="ad-search" placeholder="Kërko me emër, email ose universitet" data-en-ph="Search by name, email or university" type="search"/><span class="rz-help" id="ad-user-count"></span></div>
-<div class="ad-table-wrap"><table class="ad-table"><thead><tr><th><span data-en="Name">Emri</span></th><th>Email</th><th><span data-en="Plan">Paketa</span></th><th><span data-en="CVs">CV</span></th><th><span data-en="Letters">Letra</span></th><th><span data-en="Joined">Regjistruar</span></th><th><span data-en="Last login">Hyrja e fundit</span></th><th></th></tr></thead><tbody id="ad-users"></tbody></table></div>
+<div class="pnl-tools"><label class="sr-only" for="pnl-search"><span data-en="Search accounts">Kërko llogari</span></label><input class="rz-in" id="pnl-search" placeholder="Kërko me emër, email ose universitet" data-en-ph="Search by name, email or university" type="search"/><span class="rz-help" id="pnl-user-count"></span></div>
+<div class="pnl-table-wrap"><table class="pnl-table"><thead><tr><th><span data-en="Name">Emri</span></th><th>Email</th><th><span data-en="Plan">Paketa</span></th><th><span data-en="CVs">CV</span></th><th><span data-en="Letters">Letra</span></th><th><span data-en="Joined">Regjistruar</span></th><th><span data-en="Last login">Hyrja e fundit</span></th><th></th></tr></thead><tbody id="pnl-users"></tbody></table></div>
 <p class="rz-help" style="margin-top:12px"><span data-en="CV contents stay private: this list shows only account details and counts.">Përmbajtja e CV-ve mbetet private: kjo listë tregon vetëm të dhënat e llogarisë dhe numrat.</span></p>
 </div>
 </section>
 
 <section data-panel="messages" hidden>
-<div class="ad-tools" style="margin-bottom:14px"><label class="rz-check" style="margin:0"><input id="ad-show-done" type="checkbox"/> <span data-en="Show handled messages">Shfaq edhe mesazhet e trajtuara</span></label></div>
-<div id="ad-messages"></div>
+<div class="pnl-tools" style="margin-bottom:14px"><label class="rz-check" style="margin:0"><input id="pnl-show-done" type="checkbox"/> <span data-en="Show handled messages">Shfaq edhe mesazhet e trajtuara</span></label></div>
+<div id="pnl-messages"></div>
 </section>
 </div>
 </div>

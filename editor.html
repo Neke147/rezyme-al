@@ -84,6 +84,8 @@
 <div class="rz-ed-tools">
 <button class="rz-btn ghost sm" id="ed-tpl-btn" type="button"><span data-en="Template">Shablloni</span>: <b id="ed-tpl-name">Modern</b></button>
 <div aria-label="Ngjyra / Colour" class="rz-swatches" id="ed-swatches" role="radiogroup"></div>
+<button class="rz-btn ghost sm" id="ed-style-btn" type="button"><span data-en="Style">Stili</span> <span class="rz-pro-tag">PRO</span></button>
+<button class="rz-btn ghost sm" id="ed-check-btn" type="button"><span data-en="Check CV">Kontrollo CV-në</span> <span class="rz-pro-tag">PRO</span></button>
 <div aria-label="Gjuha e CV-së / CV language" class="rz-seg" id="ed-lang" role="group"><button data-l="sq" type="button">SQ</button><button data-l="en" type="button">EN</button></div>
 <button class="rz-btn sm ghost" id="ed-save" type="button">Ruaj</button>
 <button class="rz-btn sm" id="ed-pdf" type="button"><span data-en="Download PDF">Shkarko PDF</span></button>
@@ -107,6 +109,29 @@
 <dialog class="rz-dialog" id="ed-tpl-dialog">
 <div class="rz-dialog-bar"><strong><span data-en="Choose a template">Zgjidh shabllonin</span></strong><span class="sp"></span><button class="rz-btn ghost sm" id="ed-tpl-close" type="button"><span data-en="Close">Mbyll</span></button></div>
 <div class="rz-dialog-page"><div class="rz-tpl-pick" id="ed-tpl-grid"></div></div>
+</dialog>
+
+<dialog class="rz-dialog rz-dialog-sm" id="ed-style-dialog">
+<div class="rz-dialog-bar"><strong><span data-en="CV style">Stili i CV-së</span></strong><span class="sp"></span><button class="rz-btn ghost sm" data-close type="button"><span data-en="Close">Mbyll</span></button></div>
+<div class="rz-dialog-body">
+<div class="rz-upsell" hidden id="ed-style-lock"></div>
+<fieldset class="rz-style-set" id="ed-style-set">
+<h3><span data-en="More colours">Më shumë ngjyra</span></h3>
+<div class="rz-swatches wrap" id="ed-pro-swatches" role="radiogroup" aria-label="Ngjyra Pro / Pro colours"></div>
+<div class="rz-field rz-inline"><label for="ed-custom-color"><span data-en="Any colour">Çdo ngjyrë</span></label><input id="ed-custom-color" type="color" value="#D0262E"/></div>
+<h3><span data-en="Fonts">Shkronjat</span></h3>
+<div class="rz-fonts" id="ed-fonts" role="radiogroup" aria-label="Shkronjat / Fonts"></div>
+<div id="ed-logo-box" hidden>
+<h3><span data-en="Team logo">Logoja e ekipit</span></h3>
+<label class="rz-check"><input id="ed-logo" type="checkbox"/> <span id="ed-logo-label"></span></label>
+</div>
+</fieldset>
+</div>
+</dialog>
+
+<dialog class="rz-dialog rz-dialog-sm" id="ed-check-dialog">
+<div class="rz-dialog-bar"><strong><span data-en="CV check">Kontrolli i CV-së</span></strong><span class="sp"></span><button class="rz-btn ghost sm" data-close type="button"><span data-en="Close">Mbyll</span></button></div>
+<div class="rz-dialog-body" id="ed-check-body"></div>
 </dialog>
 </main>
 <div aria-hidden="true" id="rz-print"></div>

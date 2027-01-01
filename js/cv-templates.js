@@ -242,7 +242,18 @@
     driving: "B"
   };
 
+  /* Pro: font pairs. Biznes: the team's logo in the corner. Both are kept in the CV's data. */
+  var FONTS = {
+    modern: { sq: "Moderne", en: "Modern", v: "" },
+    klasik: { sq: "Klasike (serif)", en: "Classic (serif)", v: "--display:'Source Serif 4',Georgia,serif;--sans:'Source Serif 4',Georgia,serif" },
+    miks: { sq: "Elegante (serif + sans)", en: "Elegant (serif + sans)", v: "--display:'Source Serif 4',Georgia,serif" },
+    teknik: { sq: "Teknike (mono)", en: "Technical (mono)", v: "--display:'JetBrains Mono',ui-monospace,monospace" }
+  };
+  var LOGO_RE = /^(https:\/\/[a-z0-9.-]+\/storage\/v1\/object\/public\/org-logos\/[0-9a-f-]{36}\/[A-Za-z0-9._-]+(\?v=\d+)?|data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)$/;
+
   window.RZT = {
+    fonts: FONTS,
+    logoOk: function (u) { return LOGO_RE.test(String(u || "")); },
     list: TEMPLATES,
     labels: L,
     sample: SAMPLE,
@@ -253,7 +264,12 @@
       var l = L[lang] || L.sq;
       var html = fn(norm(data, lang), l);
       var acc = /^#[0-9a-f]{6}$/i.test(accent || "") ? accent : "#D0262E";
-      return html.replace('<div class="cv', '<div style="--acc:' + acc + '" class="cv');
+      var d = data || {}, f = FONTS[d.font] && FONTS[d.font].v ? FONTS[d.font].v + ";" : "";
+      html = html.replace('<div class="cv', '<div style="--acc:' + acc + ";" + f + '" class="cv');
+      if (d.orgLogo && LOGO_RE.test(String(d.orgLogoUrl || ""))) {
+        html = html.replace(/(<div style="[^"]*" class="cv[^"]*">)/, '$1<img class="cv-org-logo" src="' + esc(d.orgLogoUrl) + '" alt="' + esc(d.orgName || "") + '">');
+      }
+      return html;
     }
   };
 })();

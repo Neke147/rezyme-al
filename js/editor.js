@@ -21,7 +21,9 @@
     data: { exp: [{}], edu: [{}], skills: [{}, {}, {}], langs: [{ name: "Shqip", level: "Amtare" }, { name: "Anglisht", level: "B2" }], projects: [], results: [], avail: {} },
     letter: { company: "", to: "", body: "" }
   };
-  var me = null, profile = null, dirty = false, saving = false, saveTimer = null;
+  var me = null, profile = null, acc = null, dirty = false, saving = false, saveTimer = null;
+  var PRO_COLORS = ["#0E7490", "#BE185D", "#4D7C0F", "#374151", "#9A3412", "#1E3A8A"];
+  function isPro() { return R.has && R.has(acc, "pro"); }
 
   function isEmpty(d) {
     if (!d) return true;
@@ -194,6 +196,88 @@
     $("ed-save").textContent = me ? T("Ruaj", "Save") : T("Ruaj në llogari", "Save to account");
     document.querySelectorAll("#ed-lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-l") === st.language ? "true" : "false"); });
   }
+  /* ---------- Pro: style (colours, fonts, team logo) ---------- */
+  function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
+  function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute("open"); }
+  document.querySelectorAll("#rz-ed dialog [data-close]").forEach(function (b) { b.addEventListener("click", function () { closeDlg(b.closest("dialog")); }); });
+  function upsell(sq, en) {
+    return "<p><b>" + T("Kjo është pjesë e paketës Pro.", "This is part of the Pro plan.") + "</b> " + T(sq, en) + '</p><a class="rz-btn sm" href="pricing.html#pro">' + T("Shiko paketat", "See the plans") + "</a>";
+  }
+  function paintStyle() {
+    var pro = isPro(), team = acc && acc.team;
+    $("ed-style-lock").hidden = pro;
+    $("ed-style-lock").innerHTML = pro ? "" : upsell("Zgjidh nga 12 ngjyra ose çdo ngjyrë tjetër dhe 4 lloje shkronjash.", "Choose from 12 colours or any colour, and 4 font styles.");
+    $("ed-style-set").disabled = !pro;
+    $("ed-pro-swatches").innerHTML = COLORS.concat(PRO_COLORS).map(function (c) { return '<button aria-checked="' + (c.toLowerCase() === String(st.accent).toLowerCase()) + '" aria-label="' + c + '" data-c="' + c + '" role="radio" style="background:' + c + '" type="button"></button>'; }).join("");
+    $("ed-custom-color").value = /^#[0-9a-f]{6}$/i.test(st.accent) ? st.accent : "#D0262E";
+    var cur = st.data.font && RZT.fonts[st.data.font] ? st.data.font : "modern";
+    $("ed-fonts").innerHTML = Object.keys(RZT.fonts).map(function (k) {
+      var f = RZT.fonts[k], css = f.v.split(";").filter(function (x) { return x.indexOf("--display") === 0; }).map(function (x) { return "font-family:" + x.split(":").slice(1).join(":"); })[0] || "font-family:Sora,sans-serif";
+      return '<button aria-checked="' + (k === cur) + '" data-f="' + k + '" role="radio" type="button"><span class="aa" style="' + css + '">Aa</span><span>' + esc(f[R.lang()]) + "</span></button>";
+    }).join("");
+    var logo = team && team.active !== false && team.logo_url && team.role === "member" || (team && team.role === "owner" && team.logo_url);
+    $("ed-logo-box").hidden = !logo;
+    if (logo) { $("ed-logo").checked = !!st.data.orgLogo; $("ed-logo-label").textContent = T("Shfaq logon e ", "Show the logo of ") + team.name + T(" në CV", " on the CV"); }
+  }
+  $("ed-style-btn").addEventListener("click", function () { paintStyle(); openDlg($("ed-style-dialog")); });
+  $("ed-pro-swatches").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b || !isPro()) return; st.accent = b.getAttribute("data-c"); paintTools(); paintStyle(); changed(); });
+  $("ed-custom-color").addEventListener("input", function () { if (!isPro()) return; st.accent = this.value.toUpperCase(); paintTools(); changed(); });
+  $("ed-fonts").addEventListener("click", function (e) { var b = e.target.closest("[data-f]"); if (!b || !isPro()) return; var f = b.getAttribute("data-f"); if (f === "modern") delete st.data.font; else st.data.font = f; paintStyle(); changed(); });
+  $("ed-logo").addEventListener("change", function () {
+    var team = acc && acc.team;
+    if (this.checked && team && team.logo_url) { st.data.orgLogo = true; st.data.orgLogoUrl = team.logo_url; st.data.orgName = team.name; }
+    else { delete st.data.orgLogo; delete st.data.orgLogoUrl; delete st.data.orgName; }
+    changed();
+  });
+
+  /* ---------- Pro: CV check (automatic rules, score out of 100) ---------- */
+  function checkCV(d) {
+    var items = [];
+    function add(ok, pts, sq, en, tipSq, tipEn) { items.push({ ok: !!ok, pts: pts, sq: sq, en: en, tsq: tipSq, ten: tipEn }); }
+    function txt(v) { return String(v || "").trim(); }
+    var exp = (d.exp || []).filter(function (e) { return e && (txt(e.role) || txt(e.org)); });
+    var edu = (d.edu || []).filter(function (e) { return e && txt(e.school); });
+    var skills = (d.skills || []).filter(function (x) { return x && txt(x.name || x); });
+    var langs = (d.langs || []).filter(function (x) { return x && txt(x.name); });
+    var sum = txt(d.summary);
+    add(txt(d.name).split(/\s+/).length >= 2, 6, "Emri dhe mbiemri", "First and last name", "Shkruaj emrin e plotë.", "Write your full name.");
+    add(txt(d.title), 8, "Profesioni ose pozicioni", "Job title", "Shto pozicionin që kërkon, p.sh. «Infermiere».", "Add the job you want, e.g. “Nurse”.");
+    add(/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(txt(d.email)), 8, "Email i saktë", "Valid email", "Kontrollo email-in. Përdor një email serioz (emër.mbiemër@…).", "Check your email. Use a professional one (name.surname@…).");
+    add(txt(d.phone).replace(/[^0-9]/g, "").length >= 9, 6, "Numër telefoni", "Phone number", "Shto numrin me prefiksin, p.sh. +355 69 …", "Add your number with the prefix, e.g. +355 69 …");
+    add(txt(d.city), 3, "Qyteti", "City", "Shto qytetin ku jeton.", "Add the city you live in.");
+    add(d.photo || st.photoPath, 5, "Foto profesionale", "Professional photo", "Në Shqipëri shumica e punëdhënësve presin një foto. Përdor një foto të qartë me sfond të thjeshtë.", "Most employers in Albania expect a photo. Use a clear one on a plain background.");
+    add(sum.length >= 150 && sum.length <= 700, 10, "Përmbledhje 2–5 fjali", "Summary of 2–5 sentences", sum.length < 150 ? "Shkruaj 2–5 fjali: kush je, çfarë di të bësh dhe çfarë kërkon." : "Përmbledhja është shumë e gjatë. Mbaje nën 5 fjali.", sum.length < 150 ? "Write 2–5 sentences: who you are, what you can do and what you want." : "The summary is too long. Keep it under 5 sentences.");
+    add(exp.length >= 1, 12, "Të paktën një përvojë pune", "At least one job", "Shto punë, praktika ose vullnetarizëm. Edhe punët sezonale vlejnë.", "Add jobs, internships or volunteering. Seasonal work counts too.");
+    var dated = exp.length && exp.every(function (e) { return txt(e.from || e.start || e.dates || e.when); });
+    add(dated, 6, "Datat te çdo punë", "Dates for every job", "Shto muajin dhe vitin e fillimit dhe mbarimit.", "Add the start and end month and year.");
+    var described = exp.length && exp.every(function (e) { return txt(e.desc || e.text || e.points).length >= 60; });
+    add(described, 10, "Përshkrim i detyrave dhe arritjeve", "Duties and results described", "Për çdo punë shkruaj 2–4 rreshta me çfarë bëre dhe çfarë arrite (me numra kur mundesh).", "For each job write 2–4 lines on what you did and achieved (with numbers when you can).");
+    add(edu.length >= 1, 8, "Arsimi", "Education", "Shto shkollën ose universitetin.", "Add your school or university.");
+    add(skills.length >= 4, 8, "Të paktën 4 aftësi", "At least 4 skills", "Shto aftësi konkrete: programe, gjuhë, makineri, aftësi me klientët.", "Add concrete skills: software, tools, machines, customer skills.");
+    add(langs.length >= 2 && langs.every(function (x) { return txt(x.level); }), 6, "Gjuhët me nivel", "Languages with level", "Shto të paktën 2 gjuhë me nivel (A1–C2 ose Amtare).", "Add at least 2 languages with a level (A1–C2 or Native).");
+    var caps = [d.name, d.title, d.summary].some(function (v) { v = txt(v); return v.length > 8 && v === v.toUpperCase() && /[A-ZË]/.test(v); });
+    add(!caps, 2, "Pa tekst vetëm me shkronja të mëdha", "No all-caps text", "Shkruaj normalisht, jo ME SHKRONJA TË MËDHA.", "Write normally, NOT IN CAPITALS.");
+    var pages = Math.ceil(((page.querySelector(".cv") || {}).scrollHeight || 1123) / 1123);
+    add(pages <= 2, 2, "Jo më shumë se 2 faqe", "No more than 2 pages", "Shkurtoje CV-në në 1–2 faqe.", "Shorten the CV to 1–2 pages.");
+    var total = items.reduce(function (a, x) { return a + x.pts; }, 0), got = items.reduce(function (a, x) { return a + (x.ok ? x.pts : 0); }, 0);
+    return { score: Math.round(got / total * 100), items: items };
+  }
+  $("ed-check-btn").addEventListener("click", function () {
+    var body = $("ed-check-body");
+    if (!isPro()) { body.innerHTML = '<div class="rz-upsell">' + upsell("Kontrolli i jep CV-së një pikë nga 100 dhe të tregon saktë çfarë të përmirësosh.", "The check scores your CV out of 100 and tells you exactly what to improve.") + "</div>"; openDlg($("ed-check-dialog")); return; }
+    var r = checkCV(st.data), bad = r.items.filter(function (x) { return !x.ok; }), good = r.items.filter(function (x) { return x.ok; });
+    var label = r.score >= 85 ? T("Shumë mirë!", "Very good!") : r.score >= 60 ? T("Mirë, por mund të bëhet më e fortë.", "Good, but it can be stronger.") : T("Ka ende punë për të bërë.", "There's still work to do.");
+    body.innerHTML = '<div class="rz-score" style="--p:' + r.score + '"><b>' + r.score + '</b><span>/100</span></div><p class="rz-score-l">' + label + "</p>" +
+      (bad.length ? "<h3>" + T("Për të përmirësuar", "To improve") + '</h3><ul class="rz-checklist">' + bad.map(function (x) { return '<li class="no"><b>' + T(x.sq, x.en) + "</b><span>" + T(x.tsq, x.ten) + "</span></li>"; }).join("") + "</ul>" : "") +
+      (good.length ? "<h3>" + T("Në rregull", "Done") + '</h3><ul class="rz-checklist">' + good.map(function (x) { return '<li class="ok"><b>' + T(x.sq, x.en) + "</b></li>"; }).join("") + "</ul>" : "") +
+      '<p class="rz-help">' + T("Kontroll automatik sipas rregullave që ndjekin punëdhënësit në Shqipëri. Nuk e lexon kuptimin e tekstit.", "An automatic check based on what employers in Albania look for. It doesn't judge the meaning of your text.") + "</p>";
+    openDlg($("ed-check-dialog"));
+  });
+  function paintProButtons() {
+    document.querySelectorAll("#ed-style-btn .rz-pro-tag, #ed-check-btn .rz-pro-tag").forEach(function (t) { t.hidden = isPro(); });
+    $("ed-style-btn").hidden = $("ed-check-btn").hidden = LETTER;
+  }
+
   $("ed-swatches").addEventListener("click", function (e) { var b = e.target.closest("[data-c]"); if (!b) return; st.accent = b.getAttribute("data-c"); paintTools(); changed(); });
   $("ed-lang").addEventListener("click", function (e) { var b = e.target.closest("[data-l]"); if (!b) return; st.language = b.getAttribute("data-l"); paintTools(); datalists(listData); changed(); });
   $("ed-title").addEventListener("input", function () { st.title = this.value; changed(true); });
@@ -364,11 +448,13 @@
 
   (sb ? R.user() : Promise.resolve(null)).then(function (u) {
     me = u;
+    paintProButtons();
     if (!u) { if (q.get("draft") || !q.get("ri")) loadDraft(); if (RZT.list.some(function (t) { return t.id === q.get("t"); })) st.template = q.get("t"); start(); return; }
-    return sb.from("profiles").select("*").eq("id", u.id).maybeSingle().then(function (pr) {
+    return Promise.all([sb.from("profiles").select("*").eq("id", u.id).maybeSingle(), R.account()]).then(function (res) {
+      var pr = res[0]; acc = res[1]; paintProButtons();
       profile = pr.data;
-      if (LETTER && !(profile && (profile.plan === "student" || profile.is_student))) {
-        form.innerHTML = '<div class="rz-card"><h2>' + T("Letrat e motivimit janë për studentët", "Cover letters are for students") + "</h2><p>" + T("Regjistrohu me email-in e universitetit (.edu.al) për t’i përdorur falas.", "Sign up with your university email (.edu.al) to use them for free.") + '</p><a class="rz-btn" href="llogaria.html">' + T("Kthehu te llogaria", "Back to my account") + "</a></div>";
+      if (LETTER && !R.has(acc, "student")) {
+        form.innerHTML = '<div class="rz-card"><h2>' + T("Letrat e motivimit janë për Student, Pro dhe Biznes", "Cover letters are for Student, Pro and Business") + "</h2><p>" + T("Studentët i kanë falas me email-in e universitetit (.edu.al). Të tjerët mund të marrin paketën Pro.", "Students get them free with a university email (.edu.al). Everyone else can get the Pro plan.") + '</p><a class="rz-btn" href="pricing.html">' + T("Shiko paketat", "See the plans") + '</a> <a class="rz-btn ghost" href="llogaria.html">' + T("Kthehu te llogaria", "Back to my account") + "</a></div>";
         page.innerHTML = ""; $("ed-pdf").disabled = true; $("ed-save").disabled = true; return;
       }
       var id = LETTER ? q.get("letra") : q.get("id");

@@ -31,3 +31,12 @@ Admins are listed by email in the `admins` table, which is filled in the Supabas
 ```sql
 insert into public.admins (email) values ('your@email.com');
 ```
+
+## Packages (Free, Student, Pro, Biznes)
+
+- **Prices** live in the `plans` table; change them in the dashboard (Orders tab). The prices page and order page read them.
+- **Orders**: `porosit.html` saves a request in `plan_requests`. After the payment arrives, the admin clicks *Activate* in the Orders tab: the plan runs for one month or one year (`profiles.plan_until`). Nothing renews by itself.
+- **The plan a person really has** is `plan_of(uid)` / `my_account()`: Pro/Biznes until `plan_until`; members of an active Biznes team get Pro; students keep Student.
+- **Checked by the database**: cover letters and share links need Student or higher; sharing a CV with a team needs team membership.
+- **Pro (editor)**: 12 colours + any colour, 4 font styles, automatic CV check with a score out of 100.
+- **Biznes**: `ekipi.html` — create the team, logo (public bucket `org-logos`), join code `EKIP-XXXXXX` (link `llogaria.html?kod=…`), member list, CSV, and the CVs members choose to share.

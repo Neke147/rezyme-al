@@ -208,3 +208,71 @@ textarea.rz-in{min-height:96px;resize:vertical;line-height:1.5}
 .pnl-new{font-style:normal;font-size:11px;color:var(--red-deep);background:var(--red-tint);border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
 .pnl-add{min-height:30px;padding:0 8px;font-size:12px}
 @media (max-width:700px){.pnl-bar.pnl-rep{grid-template-columns:minmax(0,1fr) 60px 30px auto}.pnl-new{display:none}}
+
+.rz-badge.gold{background:var(--ink);color:#fff}
+.rz-teambox{display:flex;flex-direction:column;gap:6px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 18px;background:var(--paper)}
+.rz-teambox img{max-width:120px;max-height:40px;object-fit:contain}
+.rz-check.sm{font-size:13px;gap:8px}
+.rz-check{display:flex;gap:10px;align-items:center;cursor:pointer;font-size:14px}
+/* Pricing */
+.rz-period{display:inline-flex;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;margin-top:18px;background:#fff}
+.rz-period button{border:0;background:#fff;min-height:40px;padding:0 18px;font:600 14px "Public Sans",sans-serif;color:var(--ink-soft);cursor:pointer}
+.rz-period button[aria-pressed=true]{background:var(--ink);color:#fff}
+.rz-save{font-weight:700;color:var(--red)}
+.rz-period button[aria-pressed=true] .rz-save{color:#F9D9DB}
+.rz-per{display:block;font-size:14px}
+.rz-plans .single_price_table_content{height:calc(100% - 30px);display:flex;flex-direction:column}
+.rz-plans .table_text_details{flex:1}
+.rz-plans .table_text_details p{text-align:left}
+.rz-pay-note{max-width:760px;margin:10px auto 0;text-align:center;color:var(--ink-soft);font-size:14px}
+
+/* Dialog bodies, order page, team page */
+.rz-dialog-sm{max-width:560px;width:calc(100% - 24px)}
+.rz-dialog-body{padding:20px 22px 24px;overflow:auto;max-height:calc(100vh - 140px)}
+.rz-upsell{background:var(--red-tint);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.rz-upsell p{margin:0 0 10px;color:var(--ink);font-size:14px}
+.rz-narrow{max-width:1000px}
+.rz-lead{font-size:17px;color:var(--ink-soft);max-width:680px}
+.rz-order{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+.rz-choice{border:0;padding:0;margin:0 0 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}
+.rz-choice legend{font:600 14px "Public Sans",sans-serif;color:var(--ink);margin-bottom:8px;grid-column:1/-1}
+.rz-choice label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line-strong);border-radius:12px;padding:12px;cursor:pointer;margin:0}
+.rz-choice label:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.rz-choice input{margin-top:4px;accent-color:var(--red)}
+.rz-choice b{display:block;color:var(--ink)}
+.rz-choice small{display:block;color:var(--ink-soft);font-size:13px}
+.rz-big{font:700 34px Sora,sans-serif;color:var(--ink);margin:6px 0 10px}
+.rz-big small{font:500 14px "Public Sans",sans-serif;color:var(--ink-soft)}
+.rz-ticks{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.rz-ticks li{padding-left:24px;position:relative;font-size:14px;color:var(--ink)}
+.rz-ticks li::before{content:"✓";position:absolute;left:0;color:var(--red);font-weight:700}
+.rz-err{color:var(--red-deep);font-size:14px;margin:0 0 10px}
+.rz-orow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.rz-orow:first-child{border-top:0}
+.rz-team-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.rz-code-big{font:700 30px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink);background:var(--paper);border:1px dashed var(--line-strong);border-radius:12px;padding:12px 16px;margin:8px 0 12px;text-align:center}
+.rz-logo-row{display:flex;gap:16px;align-items:flex-start}
+.rz-logo-prev{width:130px;height:70px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;background:#fff;flex:none}
+.rz-logo-prev img{max-width:110px;max-height:54px;object-fit:contain}
+.rz-logo-prev span{font-size:12px;color:var(--ink-soft)}
+.rz-tm-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.rz-tm-head h2{margin:0}
+.rz-tm-table td.act{white-space:nowrap;text-align:right}
+.rz-tm-table td.act .rz-btn{margin-left:6px}
+.rz-narrowcard{max-width:520px}
+#rz-print{display:none}
+@media print{body.rz-printing>*:not(#rz-print){display:none!important}body.rz-printing #rz-print{display:block!important}body.rz-printing #rz-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:0}}
+@media (max-width:860px){.rz-order,.rz-team-grid{grid-template-columns:1fr}}
+@media (max-width:700px){.rz-tm-table thead{display:none}.rz-tm-table tr{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}.rz-tm-table td{display:flex;justify-content:space-between;gap:10px;border:0;padding:3px 0}.rz-tm-table td::before{content:attr(data-l);color:var(--ink-soft);font-size:12px}.rz-tm-table td.act{justify-content:flex-start;padding-top:8px}.rz-tm-table td.act::before{display:none}.rz-tm-table td.act .rz-btn{margin:0 6px 0 0}.rz-choice{grid-template-columns:1fr}.rz-logo-row{flex-direction:column}}
+.pnl-tablewrap{overflow-x:auto}.rz-tm-table{min-width:660px}@media (max-width:700px){.rz-tm-table{min-width:0}}
+
+.pnl-prices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.pnl-prices .rz-field{margin:0}
+.pnl-amount{color:var(--red-deep)}
+@media (max-width:900px){.pnl-prices{grid-template-columns:1fr 1fr}.pnl-prices .rz-btn{grid-column:1/-1}}
+.rz-plans .plan-price{flex-direction:column;align-items:center;gap:6px;min-height:118px;justify-content:center}
+.rz-plans .plan-price>h1{white-space:nowrap;font-size:40px}
+.rz-plans .plan-price>h1 span{font-size:inherit!important;color:inherit!important;align-self:auto;font-weight:inherit}
+.rz-plans .plan-price .rz-per{align-self:center;margin:0}
+.rz-plans .plan-price .rz-per span{align-self:auto}
+.pnl-req{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}.pnl-req .rz-badge{margin:0 6px}

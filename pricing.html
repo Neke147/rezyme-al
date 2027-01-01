@@ -100,11 +100,11 @@
 <h2 class="d-blue bold fadeInUp" data-wow-delay="0.3s"><span data-en="Ready to start? Your CV is">Gati për të filluar? CV-ja jote është</span> <span class="line-text"><span data-en="free">falas</span><svg preserveaspectratio="none" viewbox="0 0 500 150" xmlns="http://www.w3.org/2000/svg">
 <path d="M15.2,133.3L15.2,133.3c121.9-7.6,244-9.9,366.1-6.8c34.6,0.9,69.1,2.3,103.7,4" style="animation-play-state: running;"></path>
 </svg></span></h2>
-<p class="fadeInUp" data-wow-delay="0.4s"><span data-en="Rezyme.al is free at launch, for everyone. Students get extra tools with their university email.">Rezyme.al është falas në lançim, për këdo. Studentët marrin mjete shtesë me email-in e universitetit.</span></p>
+<p class="fadeInUp" data-wow-delay="0.4s"><span data-en="Free for everyone and for students. Pro and Business add styles, the CV check and team tools.">Falas për këdo dhe për studentët. Pro dhe Biznes shtojnë stilet, kontrollin e CV-së dhe mjetet për ekipe.</span></p>
+<div class="rz-period" role="group" aria-label="Periudha / Period"><button aria-pressed="true" data-period="muaj" type="button"><span data-en="Monthly">Mujore</span></button><button aria-pressed="false" data-period="vit" type="button"><span data-en="Yearly">Vjetore</span> <small class="rz-save"></small></button></div>
 </div>
-<div class="row">
-<!-- Single Table -->
-<div class="col-lg-4 col-md-6">
+<div class="row rz-plans">
+<div class="col-lg-3 col-md-6" id="falas">
 <div class="single_price_table_content text-center">
 <div class="price_table_text">
 <h5 class="gradient-text cyan"><span data-en="Free">Falas</span></h5>
@@ -112,10 +112,12 @@
 </div>
 <div class="plan-price">
 <h1>0 L</h1>
+<span class="rz-per"><span data-en="forever">përgjithmonë</span></span>
 </div>
 <div class="table_text_details">
 <p><i class="fa fa-check"></i><span data-en="All 12 templates">Të 12 shabllonet</span></p>
-<p><i class="fa fa-check"></i><span data-en="Save your CVs in your account">CV-të ruhen në llogari</span></p>
+<p><i class="fa fa-check"></i><span data-en="6 colours">6 ngjyra</span></p>
+<p><i class="fa fa-check"></i><span data-en="Unlimited CVs in your account">CV të pakufizuara në llogari</span></p>
 <p><i class="fa fa-check"></i><span data-en="PDF download">Shkarkim në PDF</span></p>
 <p><i class="fa fa-check"></i><span data-en="Albanian and English">Shqip dhe anglisht</span></p>
 </div>
@@ -124,16 +126,15 @@
 </div>
 </div>
 </div>
-<!-- Single Table -->
-<div class="col-lg-4 col-md-6">
-<div class="single_price_table_content text-center pro">
+<div class="col-lg-3 col-md-6" id="student">
+<div class="single_price_table_content text-center">
 <div class="price_table_text">
-<h5 class="w-text blue"><span data-en="Student">Student</span></h5>
-<p class="g-text"><span data-en="Sign up with your university email (.edu.al)">Regjistrohu me email-in e universitetit (.edu.al)</span></p>
+<h5 class="gradient-text cyan"><span data-en="Student">Student</span></h5>
+<p><span data-en="With a university email (.edu.al)">Me email-in e universitetit (.edu.al)</span></p>
 </div>
 <div class="plan-price">
-<h1 class="w-text">0 L</h1>
-<span class="g-text"><span data-en="free while you study">falas gjatë studimeve</span></span>
+<h1>0 L</h1>
+<span class="rz-per"><span data-en="free while you study">falas gjatë studimeve</span></span>
 </div>
 <div class="table_text_details">
 <p><i class="fa fa-check"></i><span data-en="Everything in Free">Gjithçka te Falas</span></p>
@@ -142,31 +143,57 @@
 <p><i class="fa fa-check"></i><span data-en="Activated automatically">Aktivizohet automatikisht</span></p>
 </div>
 <div class="table_btn">
-<a class="btn dream-btn white mt-3" href="hyr.html#regjistrohu"><span data-en="Sign up as a student">Regjistrohu si student</span></a>
+<a class="btn dream-btn mt-3" href="hyr.html#regjistrohu"><span data-en="Sign up as a student">Regjistrohu si student</span></a>
 </div>
 </div>
 </div>
-<!-- Single Table -->
-<div class="col-lg-4 col-md-6">
-<div class="single_price_table_content text-center rz-soon">
+<div class="col-lg-3 col-md-6" id="pro">
+<div class="single_price_table_content text-center pro">
 <div class="price_table_text">
-<h5 class="gradient-text cyan"><span data-en="Pro and Business">Pro dhe Biznes</span></h5>
-<p><span data-en="For job seekers, agencies and schools">Për punëkërkues, agjenci dhe shkolla</span></p>
+<h5 class="w-text blue"><span data-en="Pro">Pro</span></h5>
+<p class="g-text"><span data-en="For job seekers who want to stand out">Për punëkërkues që duan të dallohen</span></p>
 </div>
 <div class="plan-price">
-<h1 class="rz-soon-title"><span data-en="Coming soon">Së shpejti</span></h1>
+<h1 class="w-text"><span data-price="pro">…</span> L</h1>
+<span class="rz-per g-text" data-per="pro"><span data-en="per month">në muaj</span></span>
 </div>
 <div class="table_text_details">
-<p><i class="fa fa-clock-o"></i><span data-en="More designs and colours">Më shumë dizajne dhe ngjyra</span></p>
-<p><i class="fa fa-clock-o"></i><span data-en="AI check of your CV">Kontroll i CV-së me AI</span></p>
-<p><i class="fa fa-clock-o"></i><span data-en="Team accounts for schools">Llogari ekipi për shkolla</span></p>
-<p><i class="fa fa-clock-o"></i><span data-en="Your logo on templates">Logoja juaj në shabllone</span></p>
+<p><i class="fa fa-check"></i><span data-en="Everything in Student">Gjithçka te Student</span></p>
+<p><i class="fa fa-check"></i><span data-en="12 colours + any colour you like">12 ngjyra + çdo ngjyrë që do</span></p>
+<p><i class="fa fa-check"></i><span data-en="4 font styles">4 stile shkronjash</span></p>
+<p><i class="fa fa-check"></i><span data-en="CV check with a score and tips">Kontroll i CV-së me pikë dhe këshilla</span></p>
+<p><i class="fa fa-check"></i><span data-en="Cover letters and share links without .edu.al">Letra motivimi dhe lidhje ndarjeje pa .edu.al</span></p>
 </div>
 <div class="table_btn">
-<a class="btn dream-btn mt-3" href="contact-us.html"><span data-en="Tell me when it’s ready">Më njofto kur të jetë gati</span></a>
+<a class="btn dream-btn white mt-3" href="porosit.html?p=pro"><span data-en="Get Pro">Merr Pro</span></a>
 </div>
 </div>
 </div>
+<div class="col-lg-3 col-md-6" id="biznes">
+<div class="single_price_table_content text-center">
+<div class="price_table_text">
+<h5 class="gradient-text cyan"><span data-en="Business">Biznes</span></h5>
+<p><span data-en="For schools, universities and agencies">Për shkolla, universitete dhe agjenci</span></p>
+</div>
+<div class="plan-price">
+<h1><span data-price="biznes">…</span> L</h1>
+<span class="rz-per" data-per="biznes"><span data-en="per month">në muaj</span></span>
+</div>
+<div class="table_text_details">
+<p><i class="fa fa-check"></i><span data-en="Pro for every team member">Pro për çdo anëtar të ekipit</span></p>
+<p><i class="fa fa-check"></i><span data-en="Up to">Deri në</span> <span data-seats>50</span> <span data-en="members with one code">anëtarë me një kod</span></p>
+<p><i class="fa fa-check"></i><span data-en="Your logo on members' CVs">Logoja juaj në CV-të e anëtarëve</span></p>
+<p><i class="fa fa-check"></i><span data-en="Member list and the CVs they share with you">Lista e anëtarëve dhe CV-të që ndajnë me ju</span></p>
+<p><i class="fa fa-check"></i><span data-en="Invoice with NIPT">Faturë me NIPT</span></p>
+</div>
+<div class="table_btn">
+<a class="btn dream-btn mt-3" href="porosit.html?p=biznes"><span data-en="Request an offer">Kërko ofertë</span></a>
+</div>
+</div>
+</div>
+</div>
+<div class="rz-pay-note">
+<p><b><span data-en="How payment works">Si paguhet</span></b> · <span data-en="Send the order form and we'll contact you within one working day with the bank transfer details (or an invoice for businesses). Your plan is switched on as soon as the payment arrives. No card needed.">Dërgo formularin e porosisë dhe brenda një dite pune të kontaktojmë me të dhënat për transfertë bankare (ose faturë për bizneset). Paketa aktivizohet sapo të vijë pagesa. Nuk duhet kartë.</span></p>
 </div>
 </div>
 </section>
@@ -307,5 +334,6 @@
 <script src="js/script.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="js/i18n.js"></script>
-<script src="js/app.js"></script></body>
+<script src="js/app.js"></script>
+<script src="js/pricing-page.js"></script></body>
 </html>

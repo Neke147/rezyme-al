@@ -11,7 +11,7 @@
     try { return new Date(d).toLocaleString(R.lang() === "en" ? "en-GB" : "sq-AL", time ? { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" } : { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return ""; }
   }
   function fail(r) { if (r && r.error) { R.toast(R.errorText(r.error), true); return true; } return false; }
-  var stats = null, users = [], messages = [], news = [], tpls = [], codes = [], reports = null;
+  var stats = null, users = [], messages = [], news = [], tpls = [], codes = [], reports = null, orders = [], plans = {};
   var PLANS = { falas: ["Falas", "Free"], student: ["Student", "Student"], pro: ["Pro", "Pro"], biznes: ["Biznes", "Business"] };
   function planName(p) { return PLANS[p] ? PLANS[p][R.lang() === "en" ? 1 : 0] : p; }
 
@@ -36,15 +36,73 @@
       sb.from("announcements").select("*").order("created_at", { ascending: false }),
       sb.from("templates").select("id,name_sq,name_en,sort,is_active,badge").order("sort"),
       sb.from("promo_codes").select("*").order("created_at", { ascending: false }),
-      sb.rpc("admin_reports")
+      sb.rpc("admin_reports"),
+      sb.from("plan_requests").select("*").order("created_at", { ascending: false }).limit(500),
+      sb.from("plans").select("*")
     ]).then(function (r) {
       if (fail(r[0])) return;
       stats = r[0].data; users = r[1].data || []; messages = r[2].data || []; news = r[3].data || []; tpls = r[4].data || []; codes = r[5].data || [];
       reports = r[6].error ? null : r[6].data;
+      orders = r[7].data || []; plans = {}; (r[8].data || []).forEach(function (x) { plans[x.id] = x; });
       paintAll();
     });
   }
-  function paintAll() { paintOverview(); paintUsers(); paintMessages(); paintNews(); paintTpls(); paintCodes(); paintReports(); }
+  function paintAll() { paintOverview(); paintUsers(); paintMessages(); paintNews(); paintTpls(); paintCodes(); paintReports(); paintOrders(); }
+
+  /* ================= Orders and prices ================= */
+  function lek(v) { return n(v || 0) + " L"; }
+  function paintOrders() {
+    var pro = plans.pro || {}, biz = plans.biznes || {};
+    $("pr-pro-m").value = pro.price_month == null ? "" : pro.price_month; $("pr-pro-y").value = pro.price_year == null ? "" : pro.price_year;
+    $("pr-biz-m").value = biz.price_month == null ? "" : biz.price_month; $("pr-biz-y").value = biz.price_year == null ? "" : biz.price_year; $("pr-biz-s").value = biz.seats || "";
+    var open = orders.filter(function (o) { return o.status === "e re"; }).length, c = $("pnl-ord-count");
+    c.hidden = !open; c.textContent = open;
+    var list = $("pnl-show-old-orders").checked ? orders : orders.filter(function (o) { return o.status === "e re"; });
+    var ST = { "e re": ["Në pritje të pagesës", "Waiting for payment"], "aktivizuar": ["Aktivizuar", "Activated"], "anuluar": ["Anuluar", "Cancelled"] };
+    $("pnl-orders").innerHTML = list.length ? list.map(function (o) {
+      var pl = plans[o.plan] || {}, amount = o.period === "vit" ? pl.price_year : pl.price_month;
+      var subj = encodeURIComponent("Rezyme.al – " + (o.plan === "pro" ? "Pro" : "Biznes")), body = encodeURIComponent(T("Përshëndetje " + o.name + ",\n\nFaleminderit për porosinë e paketës " + (o.plan === "pro" ? "Pro" : "Biznes") + " (" + (o.period === "vit" ? "1 vit" : "1 muaj") + "), " + lek(amount) + ".\n\nTë dhënat për pagesën:\n\n", "Hello " + o.name + ",\n\nThank you for ordering the " + (o.plan === "pro" ? "Pro" : "Business") + " plan (" + (o.period === "vit" ? "1 year" : "1 month") + "), " + lek(amount) + ".\n\nPayment details:\n\n"));
+      return '<div class="pnl-row pnl-req" data-id="' + o.id + '"><div class="pnl-row-main">' +
+        "<b>" + esc(o.name) + '</b> <span class="rz-badge">' + esc(planName(o.plan)) + " · " + (o.period === "vit" ? T("1 vit", "1 year") : T("1 muaj", "1 month")) + '</span> <b class="pnl-amount">' + lek(amount) + "</b>" +
+        '<div class="pnl-muted">' + esc(o.email || "") + (o.phone ? ' · <a href="tel:' + esc(o.phone.replace(/[^+0-9]/g, "")) + '">' + esc(o.phone) + "</a>" : "") + " · " + esc(date(o.created_at, true)) + "</div>" +
+        (o.org_name || o.nipt ? '<div class="pnl-muted">' + esc(o.org_name || "") + (o.nipt ? " · NIPT " + esc(o.nipt) : "") + "</div>" : "") +
+        (o.message ? '<p class="pnl-msg-body">' + esc(o.message) + "</p>" : "") +
+        '<small class="pnl-muted">' + T(ST[o.status][0], ST[o.status][1]) + (o.handled_at ? " · " + esc(date(o.handled_at, true)) : "") + "</small></div>" +
+        '<div class="pnl-acts">' + (o.email ? '<a class="rz-btn sm ghost" href="mailto:' + esc(o.email) + "?subject=" + subj + "&body=" + body + '">' + T("Dërgo të dhënat e pagesës", "Send payment details") + "</a>" : "") +
+        (o.status === "e re" ? '<button class="rz-btn sm" data-ord="activate" type="button">' + T("Aktivizo", "Activate") + '</button><button class="rz-btn sm ghost pnl-danger" data-ord="cancel" type="button">' + T("Anulo", "Cancel") + "</button>" : "") +
+        "</div></div>";
+    }).join("") : '<p class="rz-help">' + T("Asnjë porosi në pritje.", "No orders waiting.") + "</p>";
+  }
+  $("pnl-show-old-orders").addEventListener("change", paintOrders);
+  $("pnl-orders").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ord]"); if (!b) return;
+    var id = +b.closest(".pnl-req").getAttribute("data-id"), o = orders.filter(function (x) { return x.id === id; })[0];
+    if (b.getAttribute("data-ord") === "activate") {
+      if (!confirm(T("A erdhi pagesa nga " + o.name + "? Paketa " + planName(o.plan) + " do aktivizohet për " + (o.period === "vit" ? "1 vit" : "1 muaj") + ".", "Has the payment from " + o.name + " arrived? The " + planName(o.plan) + " plan will be switched on for " + (o.period === "vit" ? "1 year" : "1 month") + "."))) return;
+      b.disabled = true;
+      sb.rpc("admin_activate_order", { order_id: id }).then(function (r) {
+        b.disabled = false; if (fail(r)) return;
+        o.status = "aktivizuar"; o.handled_at = new Date().toISOString();
+        var u = users.filter(function (x) { return x.id === o.user_id; })[0]; if (u) { u.plan = o.plan; u.plan_until = r.data; u.effective_plan = o.plan; }
+        paintOrders(); paintUsers(); R.toast(T("Paketa u aktivizua deri më ", "Plan active until ") + date(r.data) + ".");
+      });
+    } else {
+      if (!confirm(T("Ta anuloj këtë porosi?", "Cancel this order?"))) return;
+      sb.from("plan_requests").update({ status: "anuluar", handled_at: new Date().toISOString() }).eq("id", id).then(function (r) { if (fail(r)) return; o.status = "anuluar"; o.handled_at = new Date().toISOString(); paintOrders(); });
+    }
+  });
+  $("pnl-prices").addEventListener("submit", function (e) {
+    e.preventDefault();
+    function num(id) { var v = $(id).value.trim(); return v === "" ? null : Math.max(0, Math.round(+v)); }
+    var now = new Date().toISOString();
+    Promise.all([
+      sb.from("plans").update({ price_month: num("pr-pro-m"), price_year: num("pr-pro-y"), updated_at: now }).eq("id", "pro").select("*").single(),
+      sb.from("plans").update({ price_month: num("pr-biz-m"), price_year: num("pr-biz-y"), seats: num("pr-biz-s") || null, updated_at: now }).eq("id", "biznes").select("*").single()
+    ]).then(function (r) {
+      if (fail(r[0]) || fail(r[1])) return;
+      plans.pro = r[0].data; plans.biznes = r[1].data; paintOrders(); R.toast(T("Çmimet u ruajtën.", "Prices saved."));
+    });
+  });
 
   /* ================= Reports ================= */
   var KIND_OF = { "pnl-rep-prof": "professions", "pnl-rep-school": "schools", "pnl-rep-comp": "companies" };
@@ -178,6 +236,8 @@
         '<td class="pnl-td-email">' + esc(u.email) + (u.confirmed ? "" : '<br><small class="pnl-warn">' + T("pa konfirmuar", "not confirmed") + "</small>") + (u.blocked ? '<br><small class="pnl-warn">' + T("e bllokuar", "blocked") + "</small>" : "") + "</td>" +
         '<td data-l="' + T("Paketa", "Plan") + '"><label class="sr-only" for="pl-' + esc(u.id) + '">' + T("Paketa", "Plan") + '</label><select class="rz-in pnl-plan" id="pl-' + esc(u.id) + '">' +
         Object.keys(PLANS).map(function (p) { return '<option value="' + p + '"' + (p === u.plan ? " selected" : "") + ">" + planName(p) + "</option>"; }).join("") + "</select>" +
+        (u.plan_until && (u.plan === "pro" || u.plan === "biznes") ? '<br><small' + (new Date(u.plan_until) < new Date() ? ' class="pnl-warn">' + T("mbaroi ", "ended ") : ">" + T("deri ", "until ")) + esc(date(u.plan_until)) + "</small>" : "") +
+        (u.effective_plan === "pro" && u.plan !== "pro" && u.team ? "<br><small>" + T("Pro nga ekipi ", "Pro via team ") + esc(u.team) + "</small>" : (u.team ? "<br><small>" + T("ekipi ", "team ") + esc(u.team) + "</small>" : "")) +
         (u.code ? '<br><small>' + T("kodi ", "code ") + esc(u.code) + "</small>" : "") + "</td>" +
         '<td data-l="CV">' + n(u.cv_count) + '</td><td data-l="PDF">' + n(u.pdf_count) + '</td><td data-l="' + T("Regjistruar", "Joined") + '">' + esc(date(u.created_at)) + '</td><td data-l="' + T("Hyrja e fundit", "Last login") + '">' + esc(date(u.last_sign_in, true)) + "</td>" +
         '<td class="pnl-td-acts">' + (acts.length ? '<div class="pnl-acts">' + acts.join("") + "</div>" : "") + "</td></tr>";
@@ -194,10 +254,18 @@
   $("pnl-users").addEventListener("change", function (e) {
     var sel = e.target.closest(".pnl-plan"); if (!sel) return;
     var u = userOf(sel);
-    if (!confirm(T("Ta ndryshoj paketën e " + u.email + " në «" + sel.options[sel.selectedIndex].text + "»?", "Change the plan of " + u.email + " to “" + sel.options[sel.selectedIndex].text + "”?"))) { sel.value = u.plan; return; }
-    sb.rpc("admin_set_plan", { target: u.id, new_plan: sel.value }).then(function (r) {
+    var until = null, name = sel.options[sel.selectedIndex].text;
+    if (sel.value === "pro" || sel.value === "biznes") {
+      var d = new Date(); d.setMonth(d.getMonth() + 1);
+      var ans = prompt(T("Paketa " + name + " për " + u.email + " deri më (VVVV-MM-DD). Lëre bosh për pa afat.", name + " plan for " + u.email + " until (YYYY-MM-DD). Leave empty for no end date."), d.toISOString().slice(0, 10));
+      if (ans === null) { sel.value = u.plan; return; }
+      ans = ans.trim();
+      if (ans) { if (!/^\d{4}-\d{2}-\d{2}$/.test(ans) || isNaN(new Date(ans))) { R.toast(T("Data nuk është e saktë.", "That date isn't valid."), true); sel.value = u.plan; return; } until = new Date(ans + "T23:59:59").toISOString(); }
+    } else if (!confirm(T("Ta ndryshoj paketën e " + u.email + " në «" + name + "»?", "Change the plan of " + u.email + " to “" + name + "”?"))) { sel.value = u.plan; return; }
+    sb.rpc("admin_set_plan_until", { target: u.id, new_plan: sel.value, until: until }).then(function (r) {
       if (fail(r)) { sel.value = u.plan; return; }
-      u.plan = sel.value; u.is_student = sel.value === "student"; R.toast(T("Paketa u ndryshua.", "Plan changed.")); paintUsers();
+      u.plan = sel.value; u.plan_until = until; u.effective_plan = sel.value; u.is_student = sel.value === "student" || (sel.value !== "falas" && u.is_student);
+      R.toast(T("Paketa u ndryshua.", "Plan changed.")); paintUsers();
     });
   });
   $("pnl-users").addEventListener("click", function (e) {

@@ -100,7 +100,25 @@
     return listsPromise;
   }
 
+  /* My plan today, and my team (my_account in the database). Cached for this page. */
+  var accPromise = null;
+  function account(fresh) {
+    if (accPromise && !fresh) return accPromise;
+    accPromise = !sb ? Promise.resolve(null) : window.RZ.user().then(function (u) {
+      if (!u) return null;
+      return sb.rpc("my_account").then(function (r) { return r.error ? null : r.data; }, function () { return null; });
+    });
+    return accPromise;
+  }
+  var RANK = { falas: 0, student: 1, pro: 2, biznes: 3 };
+  function has(acc, level) { return RANK[(acc && acc.plan) || "falas"] >= RANK[level]; }
+  var PLAN_NAMES = { falas: ["Falas", "Free"], student: ["Student", "Student"], pro: ["Pro", "Pro"], biznes: ["Biznes", "Business"] };
+  function planName(id) { var n = PLAN_NAMES[id] || PLAN_NAMES.falas; return lang() === "en" ? n[1] : n[0]; }
+
   window.RZ = {
+    account: account,
+    has: has,
+    planName: planName,
     lists: lists,
     track: track,
     templateSettings: templateSettings,

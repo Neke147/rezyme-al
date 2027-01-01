@@ -91,6 +91,7 @@
 <button aria-selected="true" data-tab="overview" role="tab" type="button"><span data-en="Overview">Përmbledhje</span></button>
 <button aria-selected="false" data-tab="users" role="tab" type="button"><span data-en="Accounts">Llogaritë</span></button>
 <button aria-selected="false" data-tab="messages" role="tab" type="button"><span data-en="Messages">Mesazhet</span> <span class="rz-badge" hidden id="pnl-msg-count"></span></button>
+<button aria-selected="false" data-tab="orders" role="tab" type="button"><span data-en="Orders">Porositë</span> <span class="rz-badge" hidden id="pnl-ord-count"></span></button>
 <button aria-selected="false" data-tab="reports" role="tab" type="button"><span data-en="Reports">Raportet</span></button>
 <button aria-selected="false" data-tab="news" role="tab" type="button"><span data-en="Announcements">Njoftimet</span></button>
 <button aria-selected="false" data-tab="templates" role="tab" type="button"><span data-en="Templates">Shabllonet</span></button>
@@ -128,6 +129,25 @@
 <section data-panel="messages" hidden>
 <div class="pnl-tools" style="margin-bottom:14px"><label class="rz-check" style="margin:0"><input id="pnl-show-done" type="checkbox"/> <span data-en="Show handled messages">Shfaq edhe mesazhet e trajtuara</span></label></div>
 <div id="pnl-messages"></div>
+</section>
+
+<!-- Orders and prices -->
+<section data-panel="orders" hidden>
+<div class="rz-card" style="margin-bottom:18px">
+<h2><span data-en="Prices (in lek)">Çmimet (në lekë)</span></h2>
+<form class="pnl-prices" id="pnl-prices" novalidate>
+<div class="rz-field"><label for="pr-pro-m"><span data-en="Pro · month">Pro · muaj</span></label><input class="rz-in" id="pr-pro-m" min="0" step="10" type="number"/></div>
+<div class="rz-field"><label for="pr-pro-y"><span data-en="Pro · year">Pro · vit</span></label><input class="rz-in" id="pr-pro-y" min="0" step="10" type="number"/></div>
+<div class="rz-field"><label for="pr-biz-m"><span data-en="Business · month">Biznes · muaj</span></label><input class="rz-in" id="pr-biz-m" min="0" step="10" type="number"/></div>
+<div class="rz-field"><label for="pr-biz-y"><span data-en="Business · year">Biznes · vit</span></label><input class="rz-in" id="pr-biz-y" min="0" step="10" type="number"/></div>
+<div class="rz-field"><label for="pr-biz-s"><span data-en="Business · members">Biznes · anëtarë</span></label><input class="rz-in" id="pr-biz-s" min="1" step="1" type="number"/></div>
+<button class="rz-btn sm" type="submit"><span data-en="Save prices">Ruaj çmimet</span></button>
+</form>
+<p class="rz-help" style="margin:8px 0 0"><span data-en="The prices page and the order page update straight away.">Faqja e çmimeve dhe e porosisë përditësohen menjëherë.</span></p>
+</div>
+<div class="pnl-tools" style="margin-bottom:14px"><label class="rz-check" style="margin:0"><input id="pnl-show-old-orders" type="checkbox"/> <span data-en="Show activated and cancelled orders">Shfaq edhe porositë e aktivizuara dhe të anuluara</span></label></div>
+<div id="pnl-orders"></div>
+<p class="rz-help"><span data-en="When the payment arrives, click Activate: the plan starts today (or after the current end date if they renew early) and lasts one month or one year.">Kur të vijë pagesa, kliko «Aktivizo»: paketa fillon sot (ose pas datës së mbarimit nëse rinovojnë herët) dhe zgjat një muaj ose një vit.</span></p>
 </section>
 
 <!-- Reports -->

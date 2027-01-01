@@ -47,7 +47,60 @@
       paintAll();
     });
   }
-  function paintAll() { paintOverview(); paintUsers(); paintMessages(); paintNews(); paintTpls(); paintCodes(); paintReports(); paintOrders(); }
+  function paintAll() { if (!trafficTimer) trafficTick(); paintOverview(); paintUsers(); paintMessages(); paintNews(); paintTpls(); paintCodes(); paintReports(); paintOrders(); }
+
+  /* ================= Visitors ================= */
+  var traffic = null, trafficTimer = null, trafficAt = null;
+  var COUNTRIES = { AL: ["Shqipëri", "Albania"], XK: ["Kosovë", "Kosovo"], MK: ["Maqedoni e Veriut", "North Macedonia"], ME: ["Mal i Zi", "Montenegro"], IT: ["Itali", "Italy"], GR: ["Greqi", "Greece"], DE: ["Gjermani", "Germany"], GB: ["Britani e Madhe", "United Kingdom"], US: ["SHBA", "USA"], FR: ["Francë", "France"], CH: ["Zvicër", "Switzerland"], AT: ["Austri", "Austria"], BE: ["Belgjikë", "Belgium"], NL: ["Holandë", "Netherlands"], TR: ["Turqi", "Turkey"], RS: ["Serbi", "Serbia"], PL: ["Poloni", "Poland"], SE: ["Suedi", "Sweden"], CA: ["Kanada", "Canada"] };
+  var SOURCES = { rruge: ["Afisha 1 · Rruga", "Poster 1 · Street"], uni: ["Afisha 2 · Universitete", "Poster 2 · Universities"], pune: ["Afisha 3 · Institucione", "Poster 3 · Institutions"], bileta: ["Afisha 4 · Bileta", "Poster 4 · Tickets"] };
+  var DEVICES = { telefon: ["Telefon", "Phone"], tablet: ["Tablet", "Tablet"], kompjuter: ["Kompjuter", "Computer"] };
+  function label(map, k, empty) { return !k ? empty : map[k] ? T(map[k][0], map[k][1]) : k; }
+  function pageName(p) {
+    var names = { "/": T("Kreu", "Home"), "/pricing": T("Çmimet", "Prices"), "/templates": T("Shabllonet", "Templates"), "/editor": "Editor", "/llogaria": T("Llogaria", "Account"), "/hyr": T("Hyrja", "Sign in"), "/about-us": T("Rreth nesh", "About"), "/contact-us": T("Kontakt", "Contact"), "/cv": T("CV e ndarë", "Shared CV"), "/porosit": T("Porosia", "Order"), "/ekipi": T("Ekipi", "Team") };
+    return names[p] ? names[p] + " (" + p + ")" : p;
+  }
+  function ago(sec) { return sec < 60 ? T("tani", "now") : Math.round(sec / 60) + " min"; }
+  function loadTraffic() {
+    return sb.rpc("admin_traffic").then(function (r) { if (r.error) return; traffic = r.data; trafficAt = new Date(); paintTraffic(); });
+  }
+  function paintTraffic() {
+    var t = traffic; if (!t) return;
+    $("pnl-live-tab").hidden = !t.live_now;
+    $("pnl-live-n").textContent = n(t.live_now);
+    $("pnl-live-upd").textContent = T("Përditësuar ", "Updated ") + trafficAt.toLocaleTimeString();
+    $("pnl-vis-kpis").innerHTML = [
+      [T("Në faqe tani", "On the site now"), t.live_now, T("në 75 sekondat e fundit", "in the last 75 seconds")],
+      [T("Vizitorë sot", "Visitors today"), t.today_visitors, n(t.today_views) + T(" faqe të hapura", " pages viewed")],
+      [T("Vizitorë 7 ditë", "Visitors, 7 days"), t.visitors_7d, n(t.views_7d) + T(" faqe", " pages")],
+      [T("Vizitorë 30 ditë", "Visitors, 30 days"), t.visitors_30d, n(t.views_30d) + T(" faqe · ", " pages · ") + t.signed_in_share + T("% me llogari", "% signed in")]
+    ].map(function (k) { return '<div class="pnl-kpi"><small>' + esc(k[0]) + "</small><b>" + n(k[1]) + "</b><span>" + esc(k[2]) + "</span></div>"; }).join("");
+    $("pnl-live-list").innerHTML = (t.live || []).length ? '<div class="pnl-tablewrap"><table class="pnl-table rz-tm-table"><thead><tr><th>' + T("Faqja", "Page") + "</th><th>" + T("Shteti", "Country") + "</th><th>" + T("Pajisja", "Device") + "</th><th>" + T("Nga", "From") + "</th><th>" + T("Në faqe", "On site") + "</th></tr></thead><tbody>" +
+      t.live.map(function (v) { return '<tr><td data-l="' + T("Faqja", "Page") + '">' + esc(pageName(v.path)) + '</td><td data-l="' + T("Shteti", "Country") + '">' + esc(label(COUNTRIES, v.country, "—")) + '</td><td data-l="' + T("Pajisja", "Device") + '">' + esc(label(DEVICES, v.device, "—")) + '</td><td data-l="' + T("Nga", "From") + '">' + esc(label(SOURCES, v.source, "—")) + '</td><td data-l="' + T("Në faqe", "On site") + '">' + esc(ago(v.since)) + "</td></tr>"; }).join("") + "</tbody></table></div>"
+      : '<p class="rz-help">' + T("Askush në faqe tani.", "Nobody on the site right now.") + "</p>";
+    var days = t.by_day || [];
+    $("pnl-vis-charts").innerHTML = dayChart(T("Vizitorë në ditë", "Visitors per day"), days.map(function (d) { return { day: d.day, n: d.visitors }; }), "#D0262E") +
+      dayChart(T("Faqe të hapura në ditë", "Pages viewed per day"), days.map(function (d) { return { day: d.day, n: d.views }; }), "#1C2033") +
+      hourChart(t.by_hour || []);
+    bars("pnl-vis-pages", t.pages || [], function (x) { return pageName(x.name); });
+    bars("pnl-vis-refs", t.referrers || [], function (x) { return x.name || T("Direkt / kod QR / aplikacion", "Direct / QR code / app"); });
+    bars("pnl-vis-src", t.sources || [], function (x) { return label(SOURCES, x.name, "—"); });
+    bars("pnl-vis-countries", t.countries || [], function (x) { return label(COUNTRIES, x.name, T("E panjohur", "Unknown")); });
+    bars("pnl-vis-devices", t.devices || [], function (x) { return label(DEVICES, x.name, T("E panjohur", "Unknown")); });
+  }
+  function hourChart(hours) {
+    var max = Math.max(1, Math.max.apply(null, hours.map(function (h) { return h.n; })));
+    var total = hours.reduce(function (a, h) { return a + h.n; }, 0);
+    return '<div class="pnl-mini"><div class="pnl-mini-head"><b>' + T("Faqe sipas orës (24 orët e fundit)", "Pages by hour (last 24 hours)") + "</b><span>" + n(total) + '</span></div><div class="pnl-days">' +
+      hours.map(function (h) { return '<div class="pnl-day" title="' + h.hour + ":00 · " + h.n + '"><i style="height:' + (h.n ? Math.max(5, h.n / max * 100) : 0) + '%;background:#0F766E"></i></div>'; }).join("") +
+      '</div><div class="pnl-days-axis"><span>00:00</span><span>12:00</span><span>23:00</span></div></div>';
+  }
+  function trafficTick() {
+    var open = !document.querySelector("[data-panel=visitors]").hidden;
+    if (document.visibilityState === "visible") loadTraffic();
+    clearTimeout(trafficTimer); trafficTimer = setTimeout(trafficTick, open ? 15000 : 60000);
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-tab=visitors]"); if (b) loadTraffic(); });
+  document.addEventListener("rz:lang", paintTraffic);
 
   /* ================= Orders and prices ================= */
   function lek(v) { return n(v || 0) + " L"; }

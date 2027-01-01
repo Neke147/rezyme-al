@@ -144,4 +144,28 @@
       clearTimeout(el._t); el._t = setTimeout(function () { el.className = ""; }, 3200);
     }
   };
+
+  /* ---------- Visitor statistics (no cookies, no IP): a random id for this tab, the page, where the visitor came from ---------- */
+  (function visits() {
+    var path = location.pathname.replace(/\.html$/, "").replace(/\/index$/, "/") || "/";
+    if (/^\/(admin|afishe)/.test(path) || navigator.webdriver || location.protocol === "file:") return;
+    function rnd() { var a = new Uint8Array(12); (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach(function (_, i) { a[i] = Math.random() * 256; }); return Array.prototype.map.call(a, function (x) { return (x % 36).toString(36); }).join(""); }
+    var sid; try { sid = sessionStorage.getItem("rz-sid"); if (!sid) { sid = rnd(); sessionStorage.setItem("rz-sid", sid); } } catch (e) { sid = rnd(); }
+    var q = new URLSearchParams(location.search), source = q.get("a") || q.get("utm_source") || null, ref = null;
+    try { if (document.referrer) { var h = new URL(document.referrer).hostname; if (h && h !== location.hostname) ref = h.replace(/^www\./, ""); } } catch (e) {}
+    var ua = navigator.userAgent || "", device = /iPad|Tablet|Tab(?!le)/i.test(ua) || (/Android/i.test(ua) && !/Mobi/i.test(ua)) ? "tablet" : /Mobi|iPhone|Android/i.test(ua) ? "telefon" : "kompjuter";
+    function send(view) {
+      var token = null;
+      var go = function () {
+        try {
+          fetch("/api/hit", { method: "POST", keepalive: true, headers: Object.assign({ "Content-Type": "application/json" }, token ? { "x-rz-auth": token } : {}),
+            body: JSON.stringify({ sid: sid, path: path, ref: view ? ref : null, source: view ? source : null, device: device, view: view }) }).catch(function () {});
+        } catch (e) {}
+      };
+      if (sb && view) sb.auth.getSession().then(function (r) { token = r && r.data && r.data.session ? r.data.session.access_token : null; go(); }, go); else go();
+    }
+    send(true);
+    setInterval(function () { if (document.visibilityState === "visible") send(false); }, 30000);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") send(false); });
+  })();
 })();

@@ -89,6 +89,7 @@
 <div id="pnl-app" hidden>
 <div class="rz-tabs pnl-tabs" role="tablist">
 <button aria-selected="true" data-tab="overview" role="tab" type="button"><span data-en="Overview">Përmbledhje</span></button>
+<button aria-selected="false" data-tab="visitors" role="tab" type="button"><span data-en="Visitors">Vizitorët</span> <span class="pnl-live-dot" hidden id="pnl-live-tab"></span></button>
 <button aria-selected="false" data-tab="users" role="tab" type="button"><span data-en="Accounts">Llogaritë</span></button>
 <button aria-selected="false" data-tab="messages" role="tab" type="button"><span data-en="Messages">Mesazhet</span> <span class="rz-badge" hidden id="pnl-msg-count"></span></button>
 <button aria-selected="false" data-tab="orders" role="tab" type="button"><span data-en="Orders">Porositë</span> <span class="rz-badge" hidden id="pnl-ord-count"></span></button>
@@ -130,6 +131,24 @@
 <section data-panel="messages" hidden>
 <div class="pnl-tools" style="margin-bottom:14px"><label class="rz-check" style="margin:0"><input id="pnl-show-done" type="checkbox"/> <span data-en="Show handled messages">Shfaq edhe mesazhet e trajtuara</span></label></div>
 <div id="pnl-messages"></div>
+</section>
+
+<!-- Visitors -->
+<section data-panel="visitors" hidden>
+<div class="pnl-kpis" id="pnl-vis-kpis"></div>
+<div class="rz-card" style="margin:18px 0">
+<div class="rz-tm-head"><h2><span class="pnl-live-dot on" aria-hidden="true"></span> <span data-en="On the site right now">Në faqe tani</span> <b id="pnl-live-n">0</b></h2><small class="rz-help" id="pnl-live-upd"></small></div>
+<div id="pnl-live-list"></div>
+</div>
+<div class="pnl-trio" id="pnl-vis-charts"></div>
+<div class="pnl-grid" style="margin-top:18px">
+<div class="rz-card"><h2><span data-en="Most visited pages (30 days)">Faqet më të vizituara (30 ditë)</span></h2><div class="pnl-bars" id="pnl-vis-pages"></div></div>
+<div class="rz-card"><h2><span data-en="Where visitors come from">Nga vijnë vizitorët</span></h2><div class="pnl-bars" id="pnl-vis-refs"></div></div>
+<div class="rz-card"><h2><span data-en="Posters and campaigns (QR)">Afishet dhe fushatat (QR)</span></h2><div class="pnl-bars" id="pnl-vis-src"></div></div>
+<div class="rz-card"><h2><span data-en="Countries">Shtetet</span></h2><div class="pnl-bars" id="pnl-vis-countries"></div></div>
+<div class="rz-card"><h2><span data-en="Devices">Pajisjet</span></h2><div class="pnl-bars" id="pnl-vis-devices"></div></div>
+</div>
+<p class="rz-help" style="margin-top:12px"><span data-en="Anonymous: no cookies and no IP addresses. A “visitor” is one browser tab session; the same person on two devices counts twice. Admin pages are not counted. Updates every 15 seconds while this tab is open.">Anonime: pa cookies dhe pa adresa IP. Një «vizitor» është një seancë në një skedë të shfletuesit; i njëjti person në dy pajisje numërohet dy herë. Faqet e administrimit nuk numërohen. Përditësohet çdo 15 sekonda kur kjo skedë është e hapur.</span></p>
 </section>
 
 <!-- Orders and prices -->

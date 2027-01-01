@@ -99,7 +99,6 @@
     if (document.visibilityState === "visible") loadTraffic();
     clearTimeout(trafficTimer); trafficTimer = setTimeout(trafficTick, open ? 15000 : 60000);
   }
-  document.addEventListener("click", function (e) { var b = e.target.closest("[data-tab=visitors]"); if (b) loadTraffic(); });
   document.addEventListener("rz:lang", paintTraffic);
 
   /* ================= Orders and prices ================= */
@@ -514,11 +513,29 @@
   });
 
   /* ================= Tabs, refresh, language ================= */
-  document.querySelector(".pnl-tabs").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-tab]"); if (!b) return;
-    document.querySelectorAll(".pnl-tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); });
-    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== b.getAttribute("data-tab"); });
+  var TABS = { overview: "permbledhje", visitors: "vizitoret", reports: "raportet", users: "llogarite", messages: "mesazhet", orders: "porosite", news: "njoftimet", templates: "shabllonet", codes: "kodet", posters: "afishet" };
+  function showTab(id, push) {
+    var b = document.querySelector('.pnl-tabs [data-tab="' + id + '"]') || document.querySelector(".pnl-tabs [data-tab]");
+    id = b.getAttribute("data-tab");
+    document.querySelectorAll(".pnl-tabs [data-tab]").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); x.tabIndex = x === b ? 0 : -1; });
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== id; });
+    $("pnl-title").textContent = b.querySelector("span").textContent;
+    if (push && location.hash !== "#" + TABS[id]) history.replaceState(null, "", "#" + TABS[id]);
+    if (b.scrollIntoView && window.innerWidth < 1000) b.scrollIntoView({ block: "nearest", inline: "center" });
+    var main = document.querySelector(".pnl-main"); if (push && main && main.getBoundingClientRect().top < 0) window.scrollTo(0, window.scrollY + main.getBoundingClientRect().top - 12);
+    if (id === "visitors" && typeof loadTraffic === "function" && stats) loadTraffic();
+  }
+  function fromHash() { var h = location.hash.slice(1); for (var k in TABS) if (TABS[k] === h) return k; return "overview"; }
+  document.querySelector(".pnl-tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) showTab(b.getAttribute("data-tab"), true); });
+  document.querySelector(".pnl-tabs").addEventListener("keydown", function (e) {
+    if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].indexOf(e.key) < 0) return;
+    var list = [].slice.call(document.querySelectorAll(".pnl-tabs [data-tab]")), i = list.indexOf(document.activeElement); if (i < 0) return;
+    e.preventDefault();
+    var j = e.key === "Home" ? 0 : e.key === "End" ? list.length - 1 : (e.key === "ArrowDown" || e.key === "ArrowRight") ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+    list[j].focus(); showTab(list[j].getAttribute("data-tab"), true);
   });
+  window.addEventListener("hashchange", function () { showTab(fromHash(), false); });
+  showTab(fromHash(), false);
   $("pnl-refresh").addEventListener("click", function () { if (stats) loadAll(); });
-  document.addEventListener("rz:lang", function () { if (stats) paintAll(); });
+  document.addEventListener("rz:lang", function () { if (stats) paintAll(); var sel = document.querySelector('.pnl-tabs [aria-selected="true"] span'); if (sel) $("pnl-title").textContent = sel.textContent; });
 })();

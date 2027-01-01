@@ -289,3 +289,32 @@ textarea.rz-in{min-height:96px;resize:vertical;line-height:1.5}
 @media (prefers-reduced-motion:reduce){.pnl-live-dot.on,#pnl-live-tab{animation:none}}
 #pnl-live-n{font:700 28px Sora,sans-serif;margin-left:6px}
 #pnl-vis-kpis .pnl-kpi:first-child b{color:#15803D}
+
+/* Admin: fixed side menu on desktop, swipeable strip on phones */
+.rz-admin .rz-wrap{max-width:1440px}
+.pnl-layout{display:grid;grid-template-columns:232px minmax(0,1fr);gap:28px;align-items:start}
+.pnl-side{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px}
+.rz-admin .pnl-side .pnl-tabs{display:flex;flex-direction:column;flex-wrap:nowrap;gap:2px;background:none;border:0;padding:0;margin:0;max-width:none}
+.rz-admin .pnl-side .pnl-tabs button{flex:none;display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border-radius:10px;border:0;background:none;font:600 14px "Public Sans",sans-serif;color:var(--ink-soft);text-align:left;box-shadow:none;cursor:pointer}
+.rz-admin .pnl-side .pnl-tabs button:hover{background:var(--paper);color:var(--ink)}
+.rz-admin .pnl-side .pnl-tabs button[aria-selected=true]{background:var(--ink);color:#fff;border:0;outline:0}
+.rz-admin .pnl-side .pnl-tabs button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.rz-admin .pnl-side .pnl-tabs button .rz-badge{margin-left:auto;background:var(--red);color:#fff;min-width:22px;text-align:center}
+.rz-admin .pnl-side .pnl-tabs button .pnl-live-dot{margin-left:auto}
+.pnl-ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pnl-group{margin:14px 12px 6px;font:700 11px "Public Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--line-strong)}
+.pnl-group:first-child{margin-top:6px}
+.pnl-title{font:700 26px Sora,sans-serif;color:var(--ink);margin:2px 0 18px}
+.pnl-main{min-width:0}
+@media (max-width:999px){
+  .pnl-layout{display:block}
+  .pnl-side{position:sticky;top:0;z-index:20;max-height:none;overflow-x:auto;overflow-y:hidden;border-radius:0;border-width:0 0 1px;margin:0 -20px 16px;padding:8px 12px;scrollbar-width:none}
+  .pnl-side::-webkit-scrollbar{display:none}
+  .rz-admin .pnl-side .pnl-tabs{flex-direction:row;gap:4px;width:max-content}
+  .rz-admin .pnl-side .pnl-tabs button{width:auto;white-space:nowrap;min-height:44px;padding:0 14px}
+  .pnl-group{display:none}
+  .pnl-title{font-size:22px;margin-bottom:14px}
+}
+/* Admin: the site header stays at the top of the page (not stuck over the menu), no template scroll-top label */
+body:has(.rz-admin) .header-area,body:has(.rz-admin) .header-area.sticky{position:absolute;box-shadow:none;animation:none}
+body:has(.rz-admin) #scrollUp{display:none!important}

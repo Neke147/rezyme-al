@@ -670,7 +670,7 @@
   });
 
   /* ================= Tabs, refresh, language ================= */
-  var TABS = { overview: "permbledhje", visitors: "vizitoret", reports: "raportet", users: "llogarite", messages: "mesazhet", orders: "porosite", news: "njoftimet", templates: "shabllonet", codes: "kodet", posters: "afishet", push: "push", sponsors: "sponsoret" };
+  var TABS = { overview: "permbledhje", visitors: "vizitoret", reports: "raportet", users: "llogarite", messages: "mesazhet", orders: "porosite", news: "njoftimet", templates: "shabllonet", codes: "kodet", posters: "afishet", push: "push", sponsors: "sponsoret", offer: "oferta" };
   function showTab(id, push) {
     var b = document.querySelector('.pnl-tabs [data-tab="' + id + '"]') || document.querySelector(".pnl-tabs [data-tab]");
     id = b.getAttribute("data-tab");

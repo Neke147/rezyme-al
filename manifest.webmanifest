@@ -1,0 +1,15 @@
+{
+  "name": "Rezyme.al",
+  "short_name": "Rezyme",
+  "description": "Krijo CV profesionale falas, në shqip dhe anglisht.",
+  "start_url": "/?a=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1C2033",
+  "lang": "sq",
+  "icons": [
+    { "src": "/img/brand/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/img/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

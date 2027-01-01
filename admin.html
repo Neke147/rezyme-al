@@ -99,9 +99,11 @@
 <button aria-selected="false" data-tab="messages" role="tab" type="button"><svg aria-hidden="true" class="pnl-ico" viewBox="0 0 24 24"><path d="M4 4h16v12H8l-4 4z"/></svg><span data-en="Messages">Mesazhet</span> <span class="rz-badge" hidden id="pnl-msg-count"></span></button>
 <button aria-selected="false" data-tab="orders" role="tab" type="button"><svg aria-hidden="true" class="pnl-ico" viewBox="0 0 24 24"><path d="M6 2h12l2 5H4zM4 7h16v13H4zM9 12h6"/></svg><span data-en="Orders">Porositë</span> <span class="rz-badge" hidden id="pnl-ord-count"></span></button>
 <p class="pnl-group" role="presentation"><span data-en="Content">Përmbajtja</span></p>
+<button aria-selected="false" data-tab="push" role="tab" type="button"><svg aria-hidden="true" class="pnl-ico" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span data-en="Push notifications">Njoftime push</span></button>
 <button aria-selected="false" data-tab="news" role="tab" type="button"><svg aria-hidden="true" class="pnl-ico" viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8"/></svg><span data-en="Announcements">Njoftimet</span></button>
 <button aria-selected="false" data-tab="templates" role="tab" type="button"><svg aria-hidden="true" class="pnl-ico" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span data-en="Templates">Shabllonet</span></button>
 <button aria-selected="false" data-tab="codes" role="tab" type="button"><svg aria-hidden="true" class="pnl-ico" viewBox="0 0 24 24"><path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span data-en="Codes">Kodet</span></button>
+<button aria-selected="false" data-tab="sponsors" role="tab" type="button"><svg aria-hidden="true" class="pnl-ico" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z"/></svg><span data-en="Sponsors">Sponsorët</span></button>
 <button aria-selected="false" data-tab="posters" role="tab" type="button"><svg aria-hidden="true" class="pnl-ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="1"/><path d="M8 17h8M8 6h8v7H8z"/></svg><span data-en="Posters">Afishet</span></button>
 </div>
 </nav>
@@ -215,6 +217,60 @@
 </div>
 </section>
 
+<!-- Push -->
+<section data-panel="push" hidden>
+<div class="pnl-kpis" id="pnl-push-kpis"></div>
+<div class="pnl-grid" style="margin-top:18px">
+<form class="rz-card" id="pnl-push-form" novalidate>
+<h2><span data-en="New notification">Njoftim i ri</span></h2>
+<div class="rz-field"><label for="ps-title"><span data-en="Title">Titulli</span></label><input class="rz-in" id="ps-title" maxlength="60" required type="text" placeholder="p.sh. Shabllone të reja!"/></div>
+<div class="rz-field"><label for="ps-body"><span data-en="Message">Mesazhi</span></label><textarea class="rz-in" id="ps-body" maxlength="140" required rows="3" placeholder="p.sh. Provo 3 shabllonet e reja për CV-në tënde."></textarea><small class="rz-help" id="ps-count">0 / 140</small></div>
+<div class="rz-field"><label for="ps-url"><span data-en="Opens this page when tapped">Kur preket, hap faqen</span></label><input class="rz-in" id="ps-url" maxlength="300" type="text" value="/" placeholder="/ ose /pricing ose https://…"/></div>
+<div class="rz-field"><label for="ps-aud"><span data-en="Send to">Dërgo te</span></label><select class="rz-in" id="ps-aud"><option value="all">Të gjithë</option><option value="sq">Vetëm shqip</option><option value="en">Vetëm anglisht</option></select></div>
+<p class="rz-help" id="ps-progress" role="status"></p>
+<button class="rz-btn" type="submit"><span data-en="Send notification">Dërgo njoftimin</span></button>
+</form>
+<div class="rz-card">
+<h2><span data-en="Preview">Pamja paraprake</span></h2>
+<div class="pnl-notif"><img alt="" src="img/brand/apple-touch-icon.png"/><div><small>Rezyme.al · <span data-en="now">tani</span></small><b id="ps-prev-t">Titulli</b><p id="ps-prev-b">Mesazhi shfaqet këtu.</p></div></div>
+<p class="rz-help" style="margin-top:14px"><span data-en="People get it on their phone or computer even when the site is closed. Android, Windows, Mac and Linux work in Chrome, Edge and Firefox. On iPhone, only people who added Rezyme to their Home Screen (iOS 16.4 or newer) can get them. Keep it to one or two a week, so people don't turn them off.">Njerëzit e marrin në telefon ose kompjuter edhe kur faqja është e mbyllur. Punon në Android, Windows, Mac dhe Linux me Chrome, Edge dhe Firefox. Në iPhone, vetëm ata që e kanë shtuar Rezyme në ekranin kryesor (iOS 16.4 e më të ri). Mos dërgo më shumë se një-dy në javë, që njerëzit të mos i fikin.</span></p>
+</div>
+</div>
+<div class="rz-card" style="margin-top:18px"><h2><span data-en="Sent">Të dërguara</span></h2><div id="pnl-push-history"></div></div>
+</section>
+
+<!-- Sponsors -->
+<section data-panel="sponsors" hidden>
+<div class="pnl-grid">
+<form class="rz-card" id="pnl-sp-form" novalidate>
+<h2 id="sp-form-title"><span data-en="Add a sponsor">Shto sponsor</span></h2>
+<input id="sp-id" type="hidden"/>
+<div class="rz-field"><label for="sp-name"><span data-en="Name">Emri</span></label><input class="rz-in" id="sp-name" maxlength="120" required type="text"/></div>
+<div class="rz-field"><label for="sp-link"><span data-en="Website (https://…)">Faqja (https://…)</span></label><input class="rz-in" id="sp-link" maxlength="300" type="url" placeholder="https://"/></div>
+<div class="rz-grid2">
+<div class="rz-field"><label for="sp-tier"><span data-en="Level">Niveli</span></label><select class="rz-in" id="sp-tier"><option value="kryesor">Sponsor kryesor</option><option value="partner">Partner</option><option value="mbeshtetes">Mbështetës</option></select></div>
+<div class="rz-field"><label for="sp-sort"><span data-en="Order">Radha</span></label><input class="rz-in" id="sp-sort" min="0" type="number" value="0"/></div>
+</div>
+<div class="rz-field"><label for="sp-tag-sq"><span data-en="Short line (Albanian)">Rresht i shkurtër (shqip)</span></label><input class="rz-in" id="sp-tag-sq" maxlength="140" type="text" placeholder="p.sh. Mbështet të rinjtë në karrierë"/></div>
+<div class="rz-field"><label for="sp-tag-en"><span data-en="Short line (English)">Rresht i shkurtër (anglisht)</span></label><input class="rz-in" id="sp-tag-en" maxlength="140" type="text"/></div>
+<div class="rz-grid2">
+<div class="rz-field"><label for="sp-start"><span data-en="From (optional)">Nga (opsionale)</span></label><input class="rz-in" id="sp-start" type="date"/></div>
+<div class="rz-field"><label for="sp-end"><span data-en="Until (optional)">Deri (opsionale)</span></label><input class="rz-in" id="sp-end" type="date"/></div>
+</div>
+<div class="rz-field"><label for="sp-logo"><span data-en="Logo (PNG, SVG, JPG · under 1 MB)">Logoja (PNG, SVG, JPG · nën 1 MB)</span></label><input accept="image/png,image/jpeg,image/webp,image/svg+xml" class="rz-in" id="sp-logo" type="file"/></div>
+<div class="rz-field"><label for="sp-contact"><span data-en="Contact person (only you see this)">Personi i kontaktit (e sheh vetëm ti)</span></label><input class="rz-in" id="sp-contact" maxlength="300" type="text"/></div>
+<div class="rz-field"><label for="sp-deal"><span data-en="Deal / price (only you see this)">Marrëveshja / çmimi (e sheh vetëm ti)</span></label><input class="rz-in" id="sp-deal" maxlength="300" type="text"/></div>
+<label class="rz-check"><input checked id="sp-active" type="checkbox"/> <span data-en="Show on the site">Shfaqe në faqe</span></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="rz-btn" type="submit"><span data-en="Save">Ruaj</span></button><button class="rz-btn ghost" hidden id="sp-cancel" type="button"><span data-en="Cancel">Anulo</span></button></div>
+</form>
+<div class="rz-card">
+<h2><span data-en="Sponsors">Sponsorët</span></h2>
+<div id="pnl-sponsors"></div>
+<p class="rz-help"><span data-en="Views count once per visitor per 12 hours. Use “Report” to download a CSV to send to the sponsor.">Shikimet numërohen një herë për vizitor në 12 orë. Me «Raport» shkarkon një CSV për t’ia dërguar sponsorit.</span></p>
+</div>
+</div>
+</section>
+
 <!-- Announcements -->
 <section data-panel="news" hidden>
 <div class="pnl-grid">
@@ -281,5 +337,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/app.js"></script>
+<script src="js/webpush.js"></script>
 <script src="js/admin-page.js"></script></body>
 </html>

@@ -115,7 +115,56 @@
   var PLAN_NAMES = { falas: ["Falas", "Free"], student: ["Student", "Student"], pro: ["Pro", "Pro"], biznes: ["Biznes", "Business"] };
   function planName(id) { var n = PLAN_NAMES[id] || PLAN_NAMES.falas; return lang() === "en" ? n[1] : n[0]; }
 
+  /* ---------- Push notifications (browser) ---------- */
+  var UA = navigator.userAgent || "";
+  var push = {
+    supported: "serviceWorker" in navigator && "PushManager" in window && "Notification" in window,
+    ios: /iPhone|iPad|iPod/.test(UA),
+    standalone: (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true
+  };
+  var swReady = null;
+  function sw() {
+    if (!("serviceWorker" in navigator)) return Promise.resolve(null);
+    if (!swReady) swReady = navigator.serviceWorker.register("/sw.js").then(function () { return navigator.serviceWorker.ready; }, function () { return null; });
+    return swReady;
+  }
+  function b64uToBytes(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; var b = atob(s), o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
+  function bytesToB64u(buf) { var s = "", b = new Uint8Array(buf); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  push.state = function () {
+    if (!push.supported) return Promise.resolve(push.ios && !push.standalone ? "ios-install" : "unsupported");
+    if (Notification.permission === "denied") return Promise.resolve("denied");
+    return sw().then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; }).then(function (sub) { return sub ? "on" : "off"; }, function () { return "off"; });
+  };
+  push.on = function () {
+    if (!push.supported || !sb) return Promise.reject(new Error("unsupported"));
+    return Notification.requestPermission().then(function (perm) {
+      if (perm !== "granted") throw new Error("denied");
+      return Promise.all([sw(), sb.rpc("push_public_key")]);
+    }).then(function (r) {
+      var reg = r[0], key = r[1] && r[1].data;
+      if (!reg || !key) throw new Error("nokey");
+      return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) });
+    }).then(function (sub) {
+      var j = sub.toJSON();
+      return sb.rpc("push_subscribe", { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, lang: lang() }).then(function (r) { if (r.error) throw r.error; return "on"; });
+    });
+  };
+  push.off = function () {
+    return sw().then(function (reg) { return reg ? reg.pushManager.getSubscription() : null; }).then(function (sub) {
+      if (!sub) return "off";
+      var ep = sub.endpoint;
+      return sub.unsubscribe().then(function () { return sb ? sb.rpc("push_unsubscribe", { endpoint: ep }) : null; }).then(function () { return "off"; });
+    });
+  };
+  // the app manifest (lets iPhone users add the site to the Home Screen, which Apple needs for notifications)
+  (function () {
+    if (!document.querySelector('link[rel="manifest"]')) { var l = document.createElement("link"); l.rel = "manifest"; l.href = "/manifest.webmanifest"; document.head.appendChild(l); }
+    if (!document.querySelector('meta[name="theme-color"]')) { var m = document.createElement("meta"); m.name = "theme-color"; m.content = "#1C2033"; document.head.appendChild(m); }
+    if (push.supported && Notification.permission === "granted") sw();
+  })();
+
   window.RZ = {
+    push: push,
     account: account,
     has: has,
     planName: planName,

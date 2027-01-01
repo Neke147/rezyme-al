@@ -31,7 +31,35 @@
     });
   });
 
+  function paintPush() {
+    var box = document.getElementById("rz-push-box"); if (!box || !R.push) return;
+    R.push.state().then(function (st) {
+      var txt = {
+        on: [T("Njoftimet në këtë pajisje janë të ndezura.", "Notifications are on for this device."), T("Fik", "Turn off"), "off"],
+        off: [T("Merr njoftime për oferta, këshilla për CV dhe risi.", "Get notified about offers, CV tips and news."), T("Ndiz njoftimet", "Turn on notifications"), "on"],
+        denied: [T("Njoftimet janë bllokuar në këtë shfletues. Lejoji nga cilësimet e faqes (ikona e drynit pranë adresës).", "Notifications are blocked in this browser. Allow them in the site settings (the lock icon next to the address)."), "", ""],
+        "ios-install": [T("Në iPhone: prek «Shpërndaj» dhe «Shto në ekranin kryesor», pastaj hape Rezyme nga ikona për të ndezur njoftimet.", "On iPhone: tap Share, then “Add to Home Screen”, then open Rezyme from the icon to turn on notifications."), "", ""],
+        unsupported: ["", "", ""]
+      }[st];
+      if (!txt || !txt[0]) { box.innerHTML = ""; return; }
+      box.innerHTML = '<div class="rz-teambox"><b>' + T("Njoftime", "Notifications") + '</b><small class="rz-help">' + txt[0] + "</small>" + (txt[1] ? '<button class="rz-btn sm' + (st === "on" ? " ghost" : "") + '" id="rz-push-btn" type="button">' + txt[1] + "</button>" : "") + "</div>";
+      var b = document.getElementById("rz-push-btn");
+      if (b) b.addEventListener("click", function () {
+        b.disabled = true;
+        (txt[2] === "on" ? R.push.on() : R.push.off()).then(function (ns) {
+          R.toast(ns === "on" ? T("Njoftimet u ndezën.", "Notifications are on.") : T("Njoftimet u fikën.", "Notifications are off."));
+          paintPush();
+        }, function (err) {
+          b.disabled = false;
+          R.toast(err && err.message === "denied" ? T("Nuk dhe leje për njoftimet.", "Notification permission wasn't given.") : T("Njoftimet nuk u ndezën. Provo sërish më vonë.", "Couldn't turn on notifications. Try again later."), true);
+          paintPush();
+        });
+      });
+    });
+  }
+
   function paintPlan() {
+    paintPush();
     var plan = acc.plan || "falas", until = acc.plan_until && (plan === "pro" || plan === "biznes") && acc.base_plan === plan ? acc.plan_until : null;
     var html = T("Paketa: ", "Plan: ") + '<span class="rz-badge' + (plan === "pro" || plan === "biznes" ? " gold" : "") + '">' + R.planName(plan) + "</span>";
     if (until) html += ' <small class="rz-help">' + T("deri më ", "until ") + when(until) + "</small>";
@@ -159,30 +187,8 @@
       }
       document.getElementById("pf-code").value = "";
       R.account(true).then(function (a) { acc = a || acc; R.toast(T("Kodi u aplikua. Paketa jote tani: ", "Code applied. Your plan is now: ") + R.planName(acc.plan)); paint(); });
-      var k = q.get("kod"); if (k && /^EKIP-[A-Z0-9]{6}$/i.test(k)) { document.getElementById("pf-code").value = k.toUpperCase(); document.getElementById("pf-code").focus(); R.toast(T("Kliko «Apliko» për t’u bashkuar me ekipin.", "Click “Apply” to join the team.")); }
     });
   });
-
-  function paintPlan() {
-    var plan = acc.plan || "falas", until = acc.plan_until && (plan === "pro" || plan === "biznes") && acc.base_plan === plan ? acc.plan_until : null;
-    var html = T("Paketa: ", "Plan: ") + '<span class="rz-badge' + (plan === "pro" || plan === "biznes" ? " gold" : "") + '">' + R.planName(plan) + "</span>";
-    if (until) html += ' <small class="rz-help">' + T("deri më ", "until ") + when(until) + "</small>";
-    if (plan === "pro" && acc.base_plan !== "pro" && acc.team) html += ' <small class="rz-help">' + T("nga ekipi ", "from the team ") + esc(acc.team.name) + "</small>";
-    if (acc.expired) html += '<br><small class="rz-help" style="color:var(--red-deep)">' + T("Paketa jote ", "Your ") + R.planName(acc.base_plan) + T(" ka mbaruar.", " plan has ended.") + ' <a href="porosit.html?p=' + acc.base_plan + '">' + T("Rinovo", "Renew") + "</a></small>";
-    else if (plan === "falas") html += '<br><small class="rz-help">' + T("Me email universiteti (.edu.al) merr falas letrat e motivimit dhe lidhjen për ta ndarë CV-në. ", "With a university email (.edu.al) you get cover letters and a share link for free. ") + '<a href="pricing.html">' + T("Shiko Pro", "See Pro") + "</a></small>";
-    else if (plan === "student") html += '<br><small class="rz-help"><a href="pricing.html#pro">' + T("Kalo në Pro", "Upgrade to Pro") + "</a>" + T(" për stilet dhe kontrollin e CV-së.", " for styles and the CV check.") + "</small>";
-    document.getElementById("rz-plan").innerHTML = "<p>" + html + "</p>";
-    var t = acc.team, box = document.getElementById("rz-team");
-    if (t && t.role === "owner") box.innerHTML = '<div class="rz-teambox"><b>' + esc(t.name) + '</b><small class="rz-help">' + T("Ti je pronari i ekipit · ", "You own this team · ") + (t.members || 0) + T(" anëtarë", " members") + '</small><a class="rz-btn sm" href="ekipi.html">' + T("Menaxho ekipin", "Manage the team") + "</a></div>";
-    else if (t) box.innerHTML = '<div class="rz-teambox">' + (t.logo_url ? '<img alt="" src="' + esc(t.logo_url) + '">' : "") + "<b>" + esc(t.name) + '</b><small class="rz-help">' + (t.active === false ? T("Paketa e ekipit ka mbaruar.", "The team's plan has ended.") : T("Je anëtar i këtij ekipi. Mund të ndash CV-të me ta nga kartat e CV-ve.", "You're a member of this team. You can share CVs with them from the CV cards.")) + '</small><button class="rz-btn sm ghost" id="rz-leave" type="button">' + T("Largohu nga ekipi", "Leave the team") + "</button></div>";
-    else if (plan === "biznes") box.innerHTML = '<div class="rz-teambox"><b>' + T("Krijo ekipin tënd", "Create your team") + '</b><small class="rz-help">' + T("Shto logon dhe fto studentët ose kandidatët me një kod.", "Add your logo and invite students or candidates with a code.") + '</small><a class="rz-btn sm" href="ekipi.html">' + T("Krijo ekipin", "Create the team") + "</a></div>";
-    else box.innerHTML = "";
-    var lv = document.getElementById("rz-leave");
-    if (lv) lv.addEventListener("click", function () {
-      if (!confirm(T("Të largohesh nga ekipi? CV-të nuk do ndahen më me ta.", "Leave the team? Your CVs will no longer be shared with them."))) return;
-      sb.rpc("leave_team").then(function (r) { if (r.error) return R.toast(R.errorText(r.error), true); acc = r.data; cvs.forEach(function (c) { c.org_shared = false; }); paint(); R.toast(T("U largove nga ekipi.", "You left the team.")); });
-    });
-  }
   document.getElementById("rz-logout").addEventListener("click", function () { R.signOut(); });
   document.addEventListener("rz:lang", function () { if (me) paint(); });
 })();

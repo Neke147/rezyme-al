@@ -101,6 +101,163 @@
   }
   document.addEventListener("rz:lang", paintTraffic);
 
+  /* ================= Push notifications ================= */
+  var pushKeys = null, pushSubs = [], pushSends = [], pushBusy = false;
+  function loadPush() {
+    return Promise.all([
+      sb.from("push_keys").select("public_key,private_jwk").maybeSingle(),
+      sb.from("push_subs").select("id,lang,created_at,last_ok").order("created_at", { ascending: false }).limit(5000),
+      sb.from("push_sends").select("*").order("sent_at", { ascending: false }).limit(50)
+    ]).then(function (r) {
+      if (fail(r[0]) || fail(r[1])) return;
+      pushSubs = r[1].data || []; pushSends = r[2].data || [];
+      if (r[0].data) { pushKeys = { publicKey: r[0].data.public_key, privateJwk: r[0].data.private_jwk }; paintPush(); return; }
+      // first time: create the keys in this browser and keep them in the database (admins only)
+      return RZPush.createKeys().then(function (k) {
+        return sb.from("push_keys").insert({ public_key: k.publicKey, private_jwk: k.privateJwk }).then(function (ins) {
+          if (ins.error && !/duplicate/i.test(ins.error.message)) return fail(ins);
+          return loadPush();
+        });
+      });
+    });
+  }
+  function paintPush() {
+    var sq = pushSubs.filter(function (x) { return x.lang === "sq"; }).length, week = pushSubs.filter(function (x) { return new Date(x.created_at) > new Date(Date.now() - 7 * 864e5); }).length;
+    $("pnl-push-kpis").innerHTML = [
+      [T("Pajisje me njoftime", "Devices subscribed"), pushSubs.length, "+" + n(week) + T(" këtë javë", " this week")],
+      [T("Shqip", "Albanian"), sq, ""],
+      [T("Anglisht", "English"), pushSubs.length - sq, ""],
+      [T("Njoftime të dërguara", "Notifications sent"), pushSends.length, pushSends[0] ? T("i fundit ", "last ") + date(pushSends[0].sent_at) : ""]
+    ].map(function (k) { return '<div class="pnl-kpi"><small>' + esc(k[0]) + "</small><b>" + n(k[1]) + "</b><span>" + esc(k[2]) + "</span></div>"; }).join("");
+    $("pnl-push-history").innerHTML = pushSends.length ? pushSends.map(function (x) {
+      return '<div class="pnl-row"><div class="pnl-row-main"><b>' + esc(x.title) + "</b><div>" + esc(x.body) + '</div><small class="pnl-muted">' + esc(date(x.sent_at, true)) + " · " + (x.audience === "all" ? T("të gjithë", "everyone") : x.audience === "sq" ? T("shqip", "Albanian") : T("anglisht", "English")) + " · " + n(x.ok) + T(" arritën", " delivered") + (x.failed ? " · " + n(x.failed) + T(" dështuan", " failed") : "") + (x.url ? " · " + esc(x.url) : "") + "</small></div></div>";
+    }).join("") : '<p class="rz-help">' + T("Ende asnjë njoftim i dërguar.", "No notifications sent yet.") + "</p>";
+    prevPush();
+  }
+  function prevPush() {
+    $("ps-prev-t").textContent = $("ps-title").value.trim() || T("Titulli", "Title");
+    $("ps-prev-b").textContent = $("ps-body").value.trim() || T("Mesazhi shfaqet këtu.", "The message shows here.");
+    $("ps-count").textContent = $("ps-body").value.length + " / 140";
+  }
+  ["ps-title", "ps-body"].forEach(function (id) { $(id).addEventListener("input", prevPush); });
+  $("pnl-push-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (pushBusy || !pushKeys) return;
+    var title = $("ps-title").value.trim(), body = $("ps-body").value.trim(), url = $("ps-url").value.trim() || "/", aud = $("ps-aud").value;
+    if (!title || !body) return R.toast(T("Shkruaj titullin dhe mesazhin.", "Write a title and a message."), true);
+    if (!/^(\/[A-Za-z0-9\/_.?=&#-]*|https:\/\/\S+)$/.test(url)) return R.toast(T("Lidhja duhet të fillojë me / ose https://", "The link must start with / or https://"), true);
+    var count = aud === "all" ? pushSubs.length : pushSubs.filter(function (x) { return x.lang === aud; }).length;
+    if (!count) return R.toast(T("Askush nuk ka ndezur njoftimet ende.", "Nobody has turned on notifications yet."), true);
+    if (!confirm(T("Ta dërgoj këtë njoftim te ", "Send this notification to ") + count + T(" pajisje? Nuk mund të tërhiqet.", " devices? It can't be taken back."))) return;
+    pushBusy = true; var btn = this.querySelector("button[type=submit]"); btn.disabled = true;
+    var prog = $("ps-progress"), ok = [], gone = [], failed = 0, sendRow = null;
+    prog.textContent = T("Duke dërguar…", "Sending…");
+    var q = sb.from("push_subs").select("id,endpoint,p256dh,auth,lang").limit(5000); if (aud !== "all") q = q.eq("lang", aud);
+    Promise.all([q, sb.auth.getSession(), sb.from("push_sends").insert({ title: title, body: body, url: url, audience: aud, total: count }).select("*").single()]).then(function (r) {
+      if (fail(r[0]) || fail(r[2])) throw new Error("stop");
+      sendRow = r[2].data;
+      var subs = r[0].data || [], token = r[1].data.session && r[1].data.session.access_token, msg = { t: title, b: body, u: url, g: "rz-" + sendRow.id };
+      var batches = []; for (var i = 0; i < subs.length; i += 50) batches.push(subs.slice(i, i + 50));
+      return batches.reduce(function (chain, batch, bi) {
+        return chain.then(function () {
+          return Promise.all(batch.map(function (sub) { return RZPush.prepare(sub, msg, pushKeys); })).then(function (items) {
+            return fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ items: items }) });
+          }).then(function (res) { return res.ok ? res.json() : { results: batch.map(function (s) { return { id: s.id, status: 0 }; }) }; }).then(function (j) {
+            (j.results || []).forEach(function (x) { if (x.status >= 200 && x.status < 300) ok.push(x.id); else if (x.status === 404 || x.status === 410) gone.push(x.id); else failed++; });
+            prog.textContent = T("Dërguar ", "Sent ") + Math.min((bi + 1) * 50, subs.length) + " / " + subs.length;
+          });
+        });
+      }, Promise.resolve());
+    }).then(function () {
+      return Promise.all([sb.rpc("admin_push_result", { ok_ids: ok, gone_ids: gone }), sb.from("push_sends").update({ ok: ok.length, failed: failed + gone.length }).eq("id", sendRow.id)]);
+    }).then(function () {
+      prog.textContent = T("U dërgua: ", "Sent: ") + ok.length + T(" arritën", " delivered") + (failed + gone.length ? ", " + (failed + gone.length) + T(" dështuan", " failed") + (gone.length ? " (" + gone.length + T(" pajisje nuk ekzistojnë më dhe u hoqën)", " devices no longer exist and were removed)") : "") : "") + ".";
+      R.toast(T("Njoftimi u dërgua.", "Notification sent."));
+      $("ps-title").value = ""; $("ps-body").value = "";
+      return loadPush();
+    }).catch(function (err) {
+      if (!err || err.message !== "stop") R.toast(T("Dërgimi dështoi. Provo sërish.", "Sending failed. Try again."), true);
+      prog.textContent = "";
+    }).then(function () { pushBusy = false; btn.disabled = false; });
+  });
+
+  /* ================= Sponsors ================= */
+  var sponsors = [], spPrivate = {}, spStats = {};
+  var TIERS = { kryesor: ["Sponsor kryesor", "Main sponsor"], partner: ["Partner", "Partner"], mbeshtetes: ["Mbështetës", "Supporter"] };
+  function loadSponsors() {
+    return Promise.all([sb.from("sponsors").select("*").order("sort").order("created_at"), sb.from("sponsor_private").select("*"), sb.rpc("admin_sponsor_stats", { days: 30 })]).then(function (r) {
+      if (fail(r[0])) return;
+      sponsors = r[0].data || []; spPrivate = {}; (r[1].data || []).forEach(function (x) { spPrivate[x.sponsor_id] = x; });
+      spStats = {}; (r[2].data || []).forEach(function (x) { spStats[x.sponsor_id] = x; });
+      paintSponsors();
+    });
+  }
+  function spLive(s) { var t = new Date().toISOString().slice(0, 10); return s.active && (!s.starts_on || s.starts_on <= t) && (!s.ends_on || s.ends_on >= t); }
+  function paintSponsors() {
+    $("pnl-sponsors").innerHTML = sponsors.length ? sponsors.map(function (s) {
+      var st = spStats[s.id] || { views: 0, clicks: 0 }, ctr = st.views ? (st.clicks / st.views * 100).toFixed(1) + "%" : "–", pv = spPrivate[s.id] || {};
+      return '<div class="pnl-row pnl-sp" data-id="' + s.id + '"><div class="pnl-sp-logo">' + (s.logo_url ? '<img alt="" src="' + esc(s.logo_url) + '">' : "<span>" + esc(s.name.slice(0, 2)) + "</span>") + '</div><div class="pnl-row-main"><b>' + esc(s.name) + '</b> <span class="rz-badge">' + esc(T(TIERS[s.tier][0], TIERS[s.tier][1])) + "</span>" + (spLive(s) ? ' <span class="rz-badge gold">' + T("në faqe", "live") + "</span>" : ' <span class="pnl-muted">' + T("nuk shfaqet", "not shown") + "</span>") +
+        '<div class="pnl-muted">' + (s.starts_on || s.ends_on ? esc((s.starts_on || "…") + " → " + (s.ends_on || "…")) + " · " : "") + T("30 ditë: ", "30 days: ") + n(st.views) + T(" shikime · ", " views · ") + n(st.clicks) + T(" klikime · ", " clicks · ") + ctr + "</div>" +
+        (pv.contact || pv.price_note ? '<small class="pnl-muted">' + esc([pv.contact, pv.price_note].filter(Boolean).join(" · ")) + "</small>" : "") + "</div>" +
+        '<div class="pnl-acts"><button class="rz-btn sm ghost" data-sp="edit" type="button">' + T("Ndrysho", "Edit") + '</button><button class="rz-btn sm ghost" data-sp="report" type="button">' + T("Raport", "Report") + '</button><button class="rz-btn sm ghost pnl-danger" data-sp="del" type="button">' + T("Fshi", "Delete") + "</button></div></div>";
+    }).join("") : '<p class="rz-help">' + T("Ende asnjë sponsor. Shto të parin me formularin.", "No sponsors yet. Add the first with the form.") + "</p>";
+  }
+  function spReset() {
+    $("sp-id").value = ""; ["sp-name", "sp-link", "sp-tag-sq", "sp-tag-en", "sp-start", "sp-end", "sp-contact", "sp-deal"].forEach(function (id) { $(id).value = ""; });
+    $("sp-sort").value = 0; $("sp-tier").value = "partner"; $("sp-active").checked = true; $("sp-logo").value = ""; $("sp-cancel").hidden = true;
+    $("sp-form-title").textContent = T("Shto sponsor", "Add a sponsor");
+  }
+  $("sp-cancel").addEventListener("click", spReset);
+  $("pnl-sponsors").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sp]"); if (!b) return;
+    var s = sponsors.filter(function (x) { return x.id === b.closest(".pnl-sp").getAttribute("data-id"); })[0], act = b.getAttribute("data-sp");
+    if (act === "edit") {
+      var pv = spPrivate[s.id] || {};
+      $("sp-id").value = s.id; $("sp-name").value = s.name; $("sp-link").value = s.link || ""; $("sp-tier").value = s.tier; $("sp-sort").value = s.sort;
+      $("sp-tag-sq").value = s.tagline_sq || ""; $("sp-tag-en").value = s.tagline_en || ""; $("sp-start").value = s.starts_on || ""; $("sp-end").value = s.ends_on || "";
+      $("sp-contact").value = pv.contact || ""; $("sp-deal").value = pv.price_note || ""; $("sp-active").checked = s.active; $("sp-cancel").hidden = false;
+      $("sp-form-title").textContent = T("Ndrysho: ", "Edit: ") + s.name; $("sp-name").focus();
+    } else if (act === "del") {
+      if (!confirm(T("Ta fshij sponsorin " + s.name + "? Fshihen edhe statistikat e tij.", "Delete the sponsor " + s.name + "? Its statistics are deleted too."))) return;
+      sb.from("sponsors").delete().eq("id", s.id).then(function (r) { if (fail(r)) return; R.toast(T("U fshi.", "Deleted.")); loadSponsors(); });
+    } else if (act === "report") {
+      sb.rpc("admin_sponsor_stats", { days: 90 }).then(function (r) {
+        if (fail(r)) return;
+        var row = (r.data || []).filter(function (x) { return x.sponsor_id === s.id; })[0]; if (!row) return;
+        function cell(v) { v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }
+        var lines = [["Rezyme.al", s.name], [T("Periudha", "Period"), T("90 ditët e fundit", "last 90 days")], [T("Shikime", "Views"), row.views], [T("Klikime", "Clicks"), row.clicks], ["CTR", row.views ? (row.clicks / row.views * 100).toFixed(2) + "%" : "0%"], [], [T("Data", "Date"), T("Shikime", "Views"), T("Klikime", "Clicks")]]
+          .concat((row.by_day || []).map(function (d) { return [d.day, d.views, d.clicks]; }));
+        var blob = new Blob(["\ufeff" + lines.map(function (l) { return l.map(cell).join(";"); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
+        var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "raport-" + s.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() + ".csv"; a.click();
+      });
+    }
+  });
+  $("pnl-sp-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = $("sp-id").value, link = $("sp-link").value.trim();
+    var row = { name: $("sp-name").value.trim(), link: link || null, tier: $("sp-tier").value, sort: +$("sp-sort").value || 0, tagline_sq: $("sp-tag-sq").value.trim() || null, tagline_en: $("sp-tag-en").value.trim() || null, starts_on: $("sp-start").value || null, ends_on: $("sp-end").value || null, active: $("sp-active").checked };
+    if (row.name.length < 2) return R.toast(T("Shkruaj emrin.", "Enter the name."), true);
+    if (link && !/^https:\/\//.test(link)) return R.toast(T("Faqja duhet të fillojë me https://", "The website must start with https://"), true);
+    var file = $("sp-logo").files[0];
+    if (file && file.size > 1048576) return R.toast(T("Logoja duhet të jetë nën 1 MB.", "The logo must be under 1 MB."), true);
+    var btn = this.querySelector("button[type=submit]"); btn.disabled = true;
+    (id ? sb.from("sponsors").update(row).eq("id", id).select("*").single() : sb.from("sponsors").insert(row).select("*").single()).then(function (r) {
+      if (fail(r)) throw new Error("stop");
+      var s = r.data, jobs = [sb.from("sponsor_private").upsert({ sponsor_id: s.id, contact: $("sp-contact").value.trim() || null, price_note: $("sp-deal").value.trim() || null })];
+      if (file) {
+        var ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/svg+xml": "svg" }[file.type] || "png", path = s.id + "/logo-" + Date.now() + "." + ext;
+        jobs.push(sb.storage.from("sponsor-logos").upload(path, file, { contentType: file.type, upsert: true }).then(function (up) {
+          if (up.error) throw up.error;
+          return sb.from("sponsors").update({ logo_url: sb.storage.from("sponsor-logos").getPublicUrl(path).data.publicUrl }).eq("id", s.id);
+        }));
+      }
+      return Promise.all(jobs);
+    }).then(function () { R.toast(T("Sponsori u ruajt.", "Sponsor saved.")); spReset(); return loadSponsors(); })
+      .catch(function (err) { if (!err || err.message !== "stop") R.toast(R.errorText(err), true); })
+      .then(function () { btn.disabled = false; });
+  });
+  document.addEventListener("rz:lang", function () { if (sponsors.length) paintSponsors(); if (pushKeys) paintPush(); });
+
   /* ================= Orders and prices ================= */
   function lek(v) { return n(v || 0) + " L"; }
   function paintOrders() {
@@ -513,7 +670,7 @@
   });
 
   /* ================= Tabs, refresh, language ================= */
-  var TABS = { overview: "permbledhje", visitors: "vizitoret", reports: "raportet", users: "llogarite", messages: "mesazhet", orders: "porosite", news: "njoftimet", templates: "shabllonet", codes: "kodet", posters: "afishet" };
+  var TABS = { overview: "permbledhje", visitors: "vizitoret", reports: "raportet", users: "llogarite", messages: "mesazhet", orders: "porosite", news: "njoftimet", templates: "shabllonet", codes: "kodet", posters: "afishet", push: "push", sponsors: "sponsoret" };
   function showTab(id, push) {
     var b = document.querySelector('.pnl-tabs [data-tab="' + id + '"]') || document.querySelector(".pnl-tabs [data-tab]");
     id = b.getAttribute("data-tab");
@@ -524,6 +681,8 @@
     if (b.scrollIntoView && window.innerWidth < 1000) b.scrollIntoView({ block: "nearest", inline: "center" });
     var main = document.querySelector(".pnl-main"); if (push && main && main.getBoundingClientRect().top < 0) window.scrollTo(0, window.scrollY + main.getBoundingClientRect().top - 12);
     if (id === "visitors" && typeof loadTraffic === "function" && stats) loadTraffic();
+    if (id === "push") loadPush();
+    if (id === "sponsors") loadSponsors();
   }
   function fromHash() { var h = location.hash.slice(1); for (var k in TABS) if (TABS[k] === h) return k; return "overview"; }
   document.querySelector(".pnl-tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) showTab(b.getAttribute("data-tab"), true); });

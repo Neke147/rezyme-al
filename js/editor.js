@@ -196,6 +196,25 @@
     $("ed-save").textContent = me ? T("Ruaj", "Save") : T("Ruaj në llogari", "Save to account");
     document.querySelectorAll("#ed-lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-l") === st.language ? "true" : "false"); });
   }
+  /* ---------- After the first PDF: offer notifications once ---------- */
+  function offerPush() {
+    if (!R.push || !R.push.supported) return;
+    try { if (localStorage.getItem("rz-push-asked")) return; localStorage.setItem("rz-push-asked", "1"); } catch (e) { return; }
+    R.push.state().then(function (st) {
+      if (st !== "off") return;
+      setTimeout(function () {
+        var d = document.createElement("div"); d.className = "rz-push-offer"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", T("Njoftime", "Notifications"));
+        d.innerHTML = "<b>" + T("CV-ja jote është gati!", "Your CV is ready!") + "</b><p>" + T("Dëshiron njoftime për oferta pune, këshilla dhe risi nga Rezyme.al?", "Want notifications about job offers, tips and news from Rezyme.al?") + '</p><div><button class="rz-btn sm" type="button" data-p="yes">' + T("Po, më njofto", "Yes, notify me") + '</button><button class="rz-btn sm ghost" type="button" data-p="no">' + T("Jo tani", "Not now") + "</button></div>";
+        document.body.appendChild(d);
+        d.addEventListener("click", function (ev) {
+          var b = ev.target.closest("[data-p]"); if (!b) return;
+          if (b.getAttribute("data-p") === "yes") R.push.on().then(function () { R.toast(T("Njoftimet u ndezën.", "Notifications are on.")); }, function () {});
+          d.remove();
+        });
+      }, 1500);
+    });
+  }
+
   /* ---------- Pro: style (colours, fonts, team logo) ---------- */
   function openDlg(d) { if (d.showModal) d.showModal(); else d.setAttribute("open", ""); }
   function closeDlg(d) { if (d.close) d.close(); else d.removeAttribute("open"); }
@@ -314,7 +333,7 @@
       R.toast(T("Te «Destinacioni» zgjidh «Ruaj si PDF».", "Under “Destination”, choose “Save as PDF”."));
       var old = document.title; document.title = (st.data.name || "CV") + (LETTER ? " - " + T("Letër motivimi", "Cover letter") : " - CV");
       window.print(); setTimeout(function () { document.title = old; }, 1000);
-      if (R.track) R.track(LETTER ? "pdf_letter" : "pdf_cv");
+      if (R.track) R.track(LETTER ? "pdf_letter" : "pdf_cv"); if (!LETTER) offerPush();
     }, 150);
   });
   $("ed-save").addEventListener("click", function () {

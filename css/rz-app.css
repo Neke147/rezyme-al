@@ -139,7 +139,7 @@ textarea.rz-in{min-height:96px;resize:vertical;line-height:1.5}
 #rz-ann .t{color:#fff!important;text-decoration:none}
 #rz-ann a.t{text-decoration:underline}
 #rz-ann button{flex:none;width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;line-height:1;cursor:pointer}
-.rz-tpl-badge,.rz-tpl-pick .badge{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:2px 9px;font:600 11px "Public Sans",sans-serif;vertical-align:middle;margin-left:6px}
+.rz-tpl-badge,.rz-tpl-pick button>.badge,.rz-tpl-pick button>span>.badge{display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:2px 9px;font:600 11px "Public Sans",sans-serif;vertical-align:middle;margin-left:6px}
 
 .pnl-trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
 @media(max-width:900px){.pnl-trio{grid-template-columns:1fr}}

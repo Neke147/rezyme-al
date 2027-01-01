@@ -18,7 +18,7 @@
     me = u;
     return Promise.all([
       sb.from("profiles").select("*").eq("id", u.id).maybeSingle(),
-      sb.from("cvs").select("id,title,template_id,accent,language,data,is_public,share_slug,org_shared,updated_at").order("updated_at", { ascending: false }),
+      sb.from("cvs").select("id,title,template_id,accent,language,data,is_public,share_slug,share_hide_contact,org_shared,updated_at").order("updated_at", { ascending: false }),
       sb.from("cover_letters").select("id,title,company,updated_at").order("updated_at", { ascending: false }),
       R.account()
     ]).then(function (r) {
@@ -102,7 +102,8 @@
           '<div class="row-a"><a class="rz-btn sm" href="editor.html?id=' + c.id + '">' + T("Ndrysho", "Edit") + "</a>" +
           '<button class="rz-btn sm ghost" data-act="copy" type="button">' + T("Kopjo", "Duplicate") + "</button>" +
           '<button class="rz-btn sm ghost" data-act="del" type="button">' + T("Fshi", "Delete") + "</button></div>" +
-          (isStudent() ? '<div class="row-a">' + (share ? '<button class="rz-btn sm ghost" data-act="link" data-url="' + esc(share) + '" type="button">' + T("Kopjo lidhjen", "Copy link") + '</button><button class="rz-btn sm ghost" data-act="unshare" type="button">' + T("Mos e ndaj", "Stop sharing") + "</button>" : '<button class="rz-btn sm ghost" data-act="share" type="button">' + T("Ndaje me lidhje", "Share with a link") + "</button>") + "</div>" : "") +
+          (isStudent() ? '<div class="row-a">' + (share ? '<button class="rz-btn sm ghost" data-act="link" data-url="' + esc(share) + '" type="button">' + T("Kopjo lidhjen", "Copy link") + '</button><button class="rz-btn sm ghost" data-act="unshare" type="button">' + T("Mos e ndaj", "Stop sharing") + "</button>" : '<button class="rz-btn sm ghost" data-act="share" type="button">' + T("Ndaje me lidhje", "Share with a link") + "</button>") + "</div>" +
+            (share ? '<div class="row-a"><label class="rz-check sm"><input data-act="hide" type="checkbox"' + (c.share_hide_contact ? " checked" : "") + "> " + T("Fshih telefonin dhe qytetin në lidhje", "Hide phone and city on the link") + "</label></div>" : "") : "") +
           (teamMember() && acc.team.active !== false ? '<div class="row-a"><label class="rz-check sm"><input data-act="team" type="checkbox"' + (c.org_shared ? " checked" : "") + "> " + T("Ndaje me ", "Share with ") + esc(acc.team.name) + "</label></div>" : "") +
           "</div></article>";
       }).join("");
@@ -123,6 +124,15 @@
     var card = b.closest(".rz-cvcard"), id = card.getAttribute("data-id");
     var cv = cvs.filter(function (c) { return c.id === id; })[0]; if (!cv) return;
     var act = b.getAttribute("data-act");
+    if (act === "hide") {
+      var h = b.checked;
+      sb.from("cvs").update({ share_hide_contact: h }).eq("id", id).select("share_hide_contact").single().then(function (r) {
+        if (r.error) { b.checked = !h; return R.toast(R.errorText(r.error), true); }
+        cv.share_hide_contact = r.data.share_hide_contact;
+        R.toast(h ? T("Telefoni dhe qyteti nuk shfaqen më në lidhje. PDF-ja që shkarkon ti mbetet e plotë.", "Phone and city no longer show on the link. The PDF you download stays complete.") : T("Telefoni dhe qyteti shfaqen sërish në lidhje.", "Phone and city show on the link again."));
+      });
+      return;
+    }
     if (act === "team") {
       var on2 = b.checked;
       sb.from("cvs").update({ org_shared: on2 }).eq("id", id).select("org_shared").single().then(function (r) {

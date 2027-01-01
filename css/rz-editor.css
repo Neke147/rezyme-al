@@ -53,8 +53,8 @@ body.rz-editor-page{background:var(--paper)}
 .rz-tpl-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
 .rz-tpl-pick button{border:2px solid var(--line);border-radius:12px;background:#fff;padding:0;cursor:pointer;overflow:hidden;text-align:left}
 .rz-tpl-pick button[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 3px var(--red-tint)}
-.rz-tpl-pick .box{aspect-ratio:210/297;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-.rz-tpl-pick .box .cv{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
+.rz-tpl-pick button>.box{aspect-ratio:210/297;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.rz-tpl-pick button>.box>.cv{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
 .rz-tpl-pick span.n{display:block;padding:8px 10px;font:600 14px Sora,sans-serif;color:var(--ink)}
 
 /* cover letter preview */

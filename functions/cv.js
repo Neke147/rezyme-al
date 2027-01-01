@@ -1,7 +1,7 @@
 // Cloudflare Pages Function for /cv?s=… (a CV shared by link).
 // Apps like WhatsApp, Facebook, LinkedIn and Viber read the page's preview tags without running JavaScript,
 // so this adds the person's name, job title and a template picture to the page before it is sent.
-// It only reads CVs the owner chose to share (the database's own rules enforce that).
+// It only reads CVs the owner chose to share, through the database function public_cv().
 
 const SUPABASE_URL = "https://bgasxzeylrardvttdtzb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_i7nTJtYlQsYFICn-e2Dn7Q_5mSt0-_o"; // public key, protected by Row Level Security
@@ -13,13 +13,17 @@ function clip(s, n) {
 }
 
 async function findCv(slug) {
-  const url = `${SUPABASE_URL}/rest/v1/cvs?select=template_id,language,name:data->>name,title:data->>title` +
-    `&share_slug=eq.${encodeURIComponent(slug)}&is_public=eq.true&limit=1`;
   try {
-    const r = await fetch(url, { headers: { apikey: SUPABASE_KEY, Accept: "application/json" }, cf: { cacheTtl: 60, cacheEverything: true } });
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/public_cv`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ slug })
+    });
     if (!r.ok) return null;
-    const rows = await r.json();
-    return Array.isArray(rows) && rows[0] ? rows[0] : null;
+    const c = await r.json();
+    if (!c || typeof c !== "object") return null;
+    const d = c.data && typeof c.data === "object" ? c.data : {};
+    return { template_id: c.template_id, language: c.language, name: d.name || c.title, title: d.title || "" };
   } catch (e) {
     return null;
   }

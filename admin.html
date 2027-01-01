@@ -93,6 +93,7 @@
 <button aria-selected="false" data-tab="messages" role="tab" type="button"><span data-en="Messages">Mesazhet</span> <span class="rz-badge" hidden id="pnl-msg-count"></span></button>
 <button aria-selected="false" data-tab="orders" role="tab" type="button"><span data-en="Orders">Porositë</span> <span class="rz-badge" hidden id="pnl-ord-count"></span></button>
 <button aria-selected="false" data-tab="reports" role="tab" type="button"><span data-en="Reports">Raportet</span></button>
+<button aria-selected="false" data-tab="posters" role="tab" type="button"><span data-en="Posters">Afishet</span></button>
 <button aria-selected="false" data-tab="news" role="tab" type="button"><span data-en="Announcements">Njoftimet</span></button>
 <button aria-selected="false" data-tab="templates" role="tab" type="button"><span data-en="Templates">Shabllonet</span></button>
 <button aria-selected="false" data-tab="codes" role="tab" type="button"><span data-en="Codes">Kodet</span></button>
@@ -168,6 +169,22 @@
 <div class="rz-card"><h2><span data-en="Cities">Qytetet</span></h2><div class="pnl-bars" id="pnl-rep-city"></div></div>
 </div>
 <p class="rz-help" style="margin-top:12px"><span data-en="Counts are people, not CVs, and show only the name of a profession, school, company or city, never anything else from a CV.">Numërohen personat, jo CV-të, dhe shfaqet vetëm emri i profesionit, shkollës, kompanisë ose qytetit, asgjë tjetër nga CV-ja.</span></p>
+</section>
+
+<!-- Posters -->
+<section data-panel="posters" hidden>
+<div class="rz-card">
+<h2><span data-en="Posters to print (A3 / A4)">Afishe për printim (A3 / A4)</span></h2>
+<p><span data-en="4 posters with a QR code that opens the site: for the street, outside universities, outside institutions, and one with tear-off tickets. Edit the text on the page, choose A3 or A4, then print or save as PDF.">4 afishe me kod QR që hap faqen: për rrugë, para universiteteve, para institucioneve dhe një me bileta për t’u shkëputur. Ndrysho tekstin në faqe, zgjidh A3 ose A4, pastaj printo ose ruaj si PDF.</span></p>
+<div class="pnl-posters">
+<div><b>1</b><span data-en="Street, for everyone">Rruga, për këdo</span></div>
+<div><b>2</b><span data-en="Outside universities">Para universiteteve</span></div>
+<div><b>3</b><span data-en="Outside institutions">Para institucioneve</span></div>
+<div><b>4</b><span data-en="Tear-off tickets">Me bileta</span></div>
+</div>
+<p><a class="rz-btn" href="afishe.html" target="_blank" rel="noopener"><span data-en="Open the posters">Hap afishet</span></a> <a class="rz-btn ghost" href="afishe.html" download="rezyme-afishe.html"><span data-en="Download the file">Shkarko skedarin</span></a></p>
+<p class="rz-help"><span data-en="When printing: Margins “None” and tick “Background graphics”. Keep the computer online so the brand fonts load. The QR codes open rezyme-al.pages.dev.">Kur printon: «Margins: None» dhe shëno «Background graphics». Mbaje kompjuterin online që të ngarkohen shkronjat e markës. Kodet QR hapin rezyme-al.pages.dev.</span></p>
+</div>
 </section>
 
 <!-- Announcements -->
